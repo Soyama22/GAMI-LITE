@@ -12,6 +12,8 @@ a{color:var(--muda);text-underline-offset:.22em;text-decoration-thickness:1px}a:
 :focus-visible{outline:2px solid var(--inti);outline-offset:4px;border-radius:6px}
 #adegan{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;opacity:0;transition:opacity .9s}
 .siap-3d #adegan{opacity:1}.tanpa-3d #adegan{display:none}
+#label{position:fixed;inset:0;width:100%;height:100lvh;pointer-events:none;overflow:visible}.tanpa-3d #label{display:none}
+#label g{opacity:0}#label path{stroke:#e9dcff;stroke-width:1.5;fill:none}#label text{font:650 17px/1 "Plus Jakarta Sans",sans-serif;fill:#fff;text-anchor:middle;paint-order:stroke;stroke:#0b0a14;stroke-width:5px;stroke-linejoin:round}
 .cadangan{display:none}
 main{position:relative}
 main::before{content:"";position:fixed;inset:0 auto 0 0;width:62vw;height:100lvh;background:linear-gradient(90deg,rgba(11,10,20,.92),rgba(11,10,20,.72) 45%,transparent);pointer-events:none}
@@ -30,9 +32,9 @@ nav{display:flex;gap:28px}nav a{color:var(--redup);text-decoration:none;font-wei
 .tombol{display:inline-block;font:650 1.02rem/1 "Plus Jakarta Sans",sans-serif;color:#fff;text-decoration:none;border:0;border-radius:14px;padding:19px 28px;cursor:pointer;background:linear-gradient(100deg,#c92bdc,#7c3df0);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 14px 40px -12px rgba(190,60,245,.65);transition:filter .2s,transform .2s}
 .tombol:hover{filter:brightness(1.14);color:#fff}.tombol:active{transform:translateY(1px)}
 .tombol.samar{background:rgba(154,92,255,.13);box-shadow:inset 0 0 0 1px rgba(203,173,255,.32)}
-#kupas{height:520vh}.lengket{position:sticky;top:0;height:100vh;height:100svh;display:flex;align-items:center}
+#kupas{height:640vh}.lengket{position:sticky;top:0;height:100vh;height:100svh;display:flex;align-items:center}
 .lapis{list-style:none;padding:0;margin-top:34px}
-.lapis li{padding:17px 0 17px 24px;border-left:2px solid var(--garis);opacity:.42;transition:opacity .45s,border-color .45s}
+.lapis li{padding:13px 0 13px 24px;border-left:2px solid var(--garis);opacity:.42;transition:opacity .45s,border-color .45s}
 .lapis p{color:var(--redup);display:grid;margin-top:6px}
 .lapis li.kini{opacity:1;border-color:var(--magenta)}
 .tanpa-3d .lapis li{opacity:1}.tanpa-3d #kupas{height:auto}.tanpa-3d .lengket{position:static;height:auto;padding-block:60px}
@@ -78,6 +80,7 @@ footer{border-top:1px solid var(--garis);padding-block:60px 70px;color:var(--red
   .inti{font-size:1.04rem}
   .lengket{align-items:flex-end;padding-bottom:34px}
   #kupas h2{font-size:1.7rem}
+  #label text{font-size:14px}
   .lapis{display:grid;margin-top:16px}.lapis li{grid-area:1/1;opacity:0;padding-block:4px}.lapis li.kini{opacity:1}
   .tanpa-3d .lapis{display:block}
   #flash{padding-top:56svh}

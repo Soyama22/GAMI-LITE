@@ -6,6 +6,7 @@
 
 - Soket banana dari kiri: VBS (merah), GND (hitam), IN− (merah), GND (hitam).
 - Soket DC di panel belakang, segaris dengan banana paling kanan: + ke IN+, − ke GND bersama.
+- Kabel: probe jarum untuk VBS, jepit buaya untuk IN−, masing-masing dengan kabel hitam ke GND.
 
 **Shunt INA226:** R100 bawaan dicabut, ganti dengan dua R050 ditumpuk menjadi R025 (0,025 Ω).
 

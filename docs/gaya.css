@@ -32,7 +32,7 @@ nav{display:flex;gap:28px}nav a{color:var(--redup);text-decoration:none;font-wei
 .tombol{display:inline-block;font:650 1.02rem/1 "Plus Jakarta Sans",sans-serif;color:#fff;text-decoration:none;border:0;border-radius:14px;padding:19px 28px;cursor:pointer;background:linear-gradient(100deg,#c92bdc,#7c3df0);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 14px 40px -12px rgba(190,60,245,.65);transition:filter .2s,transform .2s}
 .tombol:hover{filter:brightness(1.14);color:#fff}.tombol:active{transform:translateY(1px)}
 .tombol.samar{background:rgba(154,92,255,.13);box-shadow:inset 0 0 0 1px rgba(203,173,255,.32)}
-#kupas{height:640vh}.lengket{position:sticky;top:0;height:100vh;height:100svh;display:flex;align-items:center}
+#kupas{height:800vh}.lengket{position:sticky;top:0;height:100vh;height:100svh;display:flex;align-items:center}
 .lapis{list-style:none;padding:0;margin-top:34px}
 .lapis li{padding:13px 0 13px 24px;border-left:2px solid var(--garis);opacity:.42;transition:opacity .45s,border-color .45s}
 .lapis p{color:var(--redup);display:grid;margin-top:6px}
@@ -72,6 +72,8 @@ footer{border-top:1px solid var(--garis);padding-block:60px 70px;color:var(--red
 .kaki{display:grid;grid-template-columns:1.2fr 1fr;gap:44px}.kaki p+p{margin-top:16px}
 .besar{font-size:1.35rem;font-weight:600;color:#fff;line-height:1.3}
 .tanpa-3d .cadangan{display:block;position:absolute;right:var(--tepi);top:50%;translate:0 -50%;width:42vw;height:auto;border-radius:22px}
+/* layar komputer yang pendek: hanya butir yang sedang dibahas yang dibuka */
+@media (min-width:821px) and (max-height:780px){.lapis li:not(.kini) p{display:none}}
 @media (max-width:820px){
   .logo img{width:100%;margin-left:0}
   main::before{inset:auto 0 0;width:auto;height:60lvh;background:linear-gradient(0deg,rgba(11,10,20,.96),rgba(11,10,20,.8) 55%,transparent)}

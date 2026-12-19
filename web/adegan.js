@@ -31,7 +31,7 @@ const YT = 17, H = 25;                  // sambungan tutup, tinggi total
 const YP = 18.6;                        // muka atas PCB
 const PW = 36, PD = 30.2;               // PCB
 
-let renderer, perlu = true, ledDaya, ledData;
+let renderer, perlu = true, ledDaya, ledData, atasR, sambung;
 try { renderer = new WebGLRenderer({ canvas: kanvas, antialias: !halus, powerPreference: 'high-performance' }); } catch { renderer = null; }
 if (!renderer) document.documentElement.classList.add('tanpa-3d');
 else mulai();
@@ -44,7 +44,7 @@ function mulai() {
   const scene = new Scene();
   const LATAR = new Color('#0b0a14');
   scene.background = LATAR;
-  const kam = new PerspectiveCamera(27, 1, 5, 600);
+  const kam = new PerspectiveCamera(27, 1, 5, 1100);
 
   // ---------------------------------------------------------------- studio cahaya (pantulan)
   {
@@ -225,14 +225,24 @@ function mulai() {
     const si = std('#0e2f75', .5, 0), b = new Mesh(new BoxGeometry(19, 1.6, 20.3), [si, si, papanMat('ina', 1), std('#1546a8', .4, 0, { clearcoat: .5 }), si, si]);
     b.castShadow = b.receiveShadow = true; isiSensor.add(b);
     const y = .8, p = (u, v) => [(u - 95) / 10, (v - 101.5) / 10];
-    // dua R050 ditumpuk
+    // dua R050 (ukuran 2512) ditumpuk: badan keramik putih, lapisan hitam bertulisan, ujung logam
     const rx = p(121, 0)[0], rz = p(0, 101.5)[1];
-    for (let n = 0; n < 2; n++) {
-      const yy = y + .42 + n * .72; tambah(isiSensor, kotak(3.1, .62, 5.2, .08), gelap, rx, yy, rz);
-      for (const k of [-1, 1]) tambah(isiSensor, kotak(3.16, .68, .95, .12), timah, rx, yy, rz + k * 2.85);
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256; const k2 = c.getContext('2d'); k2.fillStyle = '#fff'; k2.textAlign = 'center'; k2.font = '700 190px "Plus Jakarta Sans",sans-serif'; k2.fillText('R050', 256, 196); const t = new CanvasTexture(c); t.anisotropy = aniso;
+    const cetak = new MeshStandardMaterial({ color: '#f1eef8', alphaMap: t, transparent: true, roughness: .6 }), keramik = std('#eee9dd', .55, 0), lapis = std('#131216', .42, 0, { clearcoat: .35 });
+    const R050 = () => {
+      const r = new Group();
+      tambah(r, kotak(3.1, .52, 6, .04), keramik, 0, .3, 0); tambah(r, kotak(3, .14, 4.5, .05), lapis, 0, .6, 0);
+      for (const k of [-1, 1]) tambah(r, kotak(3.2, .66, .86, .1), timah, 0, .33, k * 2.78);
+      const m = new Mesh(new PlaneGeometry(3.9, 1.95), cetak); m.rotation.set(-Math.PI / 2, 0, -Math.PI / 2); m.position.y = .68; r.add(m);
+      return r;
+    };
+    const bawah = R050(); bawah.position.set(rx, y, rz); isiSensor.add(bawah);
+    atasR = R050(); atasR.userData.y = y + .7; atasR.position.set(rx + .07, y + .7, rz - .05); atasR.rotation.y = .025; isiSensor.add(atasR);
+    sambung = new Group(); isiSensor.add(sambung);
+    for (const k of [-1, 1]) {
+      tambah(isiSensor, new SphereGeometry(1, 28, 14), timah, rx, y + .04, rz + k * 3.2).scale.set(1.5, .5, .55);
+      tambah(sambung, new SphereGeometry(1, 28, 14), timah, rx, y + .66, rz + k * 3.16).scale.set(1.35, .2, .16);
     }
-    for (const k of [-1, 1]) { const s = tambah(isiSensor, new SphereGeometry(1, 24, 12), timah, rx, y + .3, rz + k * 3.25); s.scale.set(1.55, 1.05, .62); }
-    { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const k = c.getContext('2d'); k.fillStyle = '#fff'; k.textAlign = 'center'; k.font = '700 92px "Plus Jakarta Sans",sans-serif'; k.fillText('R050', 128, 96); const t = new CanvasTexture(c); t.anisotropy = aniso; const m = new Mesh(new PlaneGeometry(4, 2), new MeshStandardMaterial({ color: '#e9e6f2', alphaMap: t, transparent: true, roughness: .6 })); m.rotation.set(-Math.PI / 2, 0, -Math.PI / 2); m.position.set(rx, y + 1.46, rz); isiSensor.add(m); }
     // INA226 MSOP-10
     const [cx, cz] = p(76, 66); tambah(isiSensor, kotak(3, 1, 3, .12), chip, cx, y + .6, cz);
     for (let i = 0; i < 5; i++) for (const k of [-1, 1]) tambah(isiSensor, kotak(1, .16, .24, .04), timah, cx + k * 1.9, y + .12, cz - 1 + i * .5);
@@ -242,6 +252,42 @@ function mulai() {
   }
   // di dalam casing: terbalik, header tepat di bawah barisan pad PCB
   const SX = px(212) + 8.2, SY = 12.2, SZ = pz(504);
+
+  // ---------------------------------------------------------------- kabel banana: empat steker jantan ke soket depan
+  const colok = [];
+  {
+    const sarung = [[1.5, 3.5], [3.5, 3.5], [3.8, 3.75], [3.85, 4.2], [3.85, 8], [3.7, 8.5], [3.3, 8.8]];
+    for (let i = 0; i < 5; i++) { const y = 9.6 + i * 2; sarung.push([3.3, y], [3.62, y + .35], [3.62, y + 1], [3.3, y + 1.35]); }
+    sarung.push([3.3, 20], [3.1, 21], [2.5, 22.2], [2.2, 23.4], [2.05, 28.4], [1.75, 29], [1.2, 29.1]);
+    const gSarung = new LatheGeometry(sarung.map(([a, b]) => new Vector2(a, b)), halus ? 56 : 32);
+    const gPin = new LatheGeometry([[0, -6], [.7, -5.9], [1.15, -5.3], [1.3, -4], [1.52, -1.5], [1.35, 1.2], [1.35, 2.2], [1.6, 2.4], [1.6, 3.6]].map(([a, b]) => new Vector2(a, b)), 32);
+    const kulit = [std('#d5140d', .36, 0, { clearcoat: .5, clearcoatRoughness: .3 }), std('#141316', .38, 0, { clearcoat: .5, clearcoatRoughness: .3 })];
+    // ujung: banana 1 dan 2 (VBS) probe jarum, banana 3 dan 4 (IN-) jepit buaya. Sumbu ujung = +x, tergeletak di lantai.
+    const putar = (a, n = 40) => new LatheGeometry(a.map(([r, y]) => new Vector2(r, y)), n);
+    const gProbe = putar([[1.25, -3], [1.8, -.5], [2.5, 4], [3.2, 8], [3.5, 12], [3.5, 14], [3.2, 14.4], [3.2, 15], [3.5, 15.4], [3.5, 17], [3.2, 17.4], [3.2, 18], [3.5, 18.4], [3.5, 20], [3.2, 20.4], [3.2, 21], [3.5, 21.4], [3.5, 30], [3.1, 34], [3.2, 36.4], [5.1, 37], [5.3, 37.7], [5.1, 38.4], [3.1, 39], [2.5, 44], [2, 50], [1.7, 51.4], [.9, 51.6]]);
+    const gJarum = putar([[.95, 50], [.95, 59.5], [.8, 60.5], [.12, 64.4], [0, 64.5]], 28);
+    const gSelubung = putar([[1.25, -3], [1.8, -.5], [2.1, 3], [2.5, 5], [3.5, 9], [3.9, 14], [3.8, 20], [3.5, 22.6], [3.1, 23], [2.5, 22.6]]);
+    const rahang = new Shape(); rahang.moveTo(16, .25); rahang.lineTo(24, .25); for (let x = 24; x < 37.5; x += 1.5) { rahang.lineTo(x + .75, 1.15); rahang.lineTo(x + 1.5, .25); } rahang.lineTo(39.6, .3); rahang.lineTo(39.9, 1.1); rahang.lineTo(38.6, 2.2); rahang.lineTo(31, 3); rahang.lineTo(23, 2.7); rahang.lineTo(16, 1.8); rahang.closePath();
+    const gRahang = new ExtrudeGeometry(rahang, { depth: 4.2, bevelEnabled: true, bevelSize: .16, bevelThickness: .16, bevelSegments: 2 }); gRahang.translate(0, 0, -2.1);
+    // [x banana, titik kabel dari steker ke ujung, arah tergeletak]
+    const JALUR = [
+      [-13.2, [[-13.2, 9.3, 54], [-12.4, 5.6, 63], [-8.5, 2, 74.5], [-2, 1.35, 85], [4.6, 2.1, 89.8], [10.8, 3.6, 90.1]], [14, 3.7, 88.7], [69.8, 66.2]],
+      [-4.4, [[-4.4, 9.3, 53], [-4.3, 5.4, 61], [-2.6, 1.9, 71], [2, 1.5, 78], [7.4, 2.4, 78.6], [11.2, 3.6, 76.8]], [14.2, 3.7, 75.3], [69.5, 51.9]],
+      [4.4, [[4.4, 9.2, 53], [5, 5.2, 60], [9, 1.8, 67], [16, 1.35, 67.6], [25, 1.6, 60.6], [33.2, 3, 53.2]], [36, 3.2, 51.5], [72, 34]],
+      [13.2, [[13.3, 9, 52], [14.6, 5, 57.6], [19, 1.9, 59.6], [25, 1.35, 53.6], [29.6, 1.9, 46], [32, 2.9, 41.6]], [34.4, 3.2, 38.9], [70, 21.5]],
+    ];
+    JALUR.forEach(([x, titik, pangkal, arah], i) => {
+      const k = new Group(); k.visible = false; scene.add(k); colok.push(k); const warna = kulit[i % 2];
+      const st = new Group(); st.position.set(x, 9.4, D / 2); st.rotation.x = Math.PI / 2; k.add(st); tambah(st, gSarung, warna); tambah(st, gPin, nikel);
+      tambah(k, new TubeGeometry(new CatmullRomCurve3([[x, 9.4, D / 2 + 27], ...titik, pangkal].map((v) => new Vector3(...v)), false, 'centripetal'), 110, 1.25, 14), warna);
+      const u = new Group(); u.position.set(...pangkal); u.rotation.y = Math.atan2(-(arah[1] - pangkal[2]), arah[0] - pangkal[0]); k.add(u);
+      if (i < 2) { for (const [geo, mat] of [[gProbe, warna], [gJarum, nikel]]) tambah(u, geo, mat).rotation.z = -Math.PI / 2; }
+      else {
+        const b = tambah(u, gSelubung, warna); b.rotation.z = -Math.PI / 2; b.scale.set(.82, 1, 1);
+        for (const a of [1, -1]) { const r = new Group(); r.position.x = 17; r.rotation.z = a * .13; u.add(r); const m = tambah(r, gRahang, timah, -17, 0, 0); m.scale.y = a; }
+      }
+    });
+  }
 
   // ---------------------------------------------------------------- kabel USB-C
   const kabel = new Group(); scene.add(kabel);
@@ -289,7 +335,11 @@ function mulai() {
         vec2 d=abs(a)-vec2(20.,17.);float sd=length(max(d,0.))+min(max(d.x,d.y),0.);
         c*=mix(1.,smoothstep(-5.,13.,sd)*.94+.06,bayang);
         float al=mix(.87,1.,smoothstep(30.,80.,r));
-        gl_FragColor=vec4(mix(latar,c,jauh),al);}`,
+        gl_FragColor=vec4(c,al);
+        #include <tonemapping_fragment>
+        gl_FragColor.rgb=mix(latar,gl_FragColor.rgb,jauh);
+        #include <colorspace_fragment>
+        }`,
     })); m.rotation.x = -Math.PI / 2; m.position.y = -.02; scene.add(m); return m;
   })();
 
@@ -301,7 +351,7 @@ function mulai() {
   // debu halus
   const debu = (() => { const n = kecil ? 60 : 150, a = new Float32Array(n * 3), f = new Float32Array(n); for (let i = 0; i < n; i++) { a[i * 3] = (acak() - .5) * 190; a[i * 3 + 1] = acak() * 80; a[i * 3 + 2] = (acak() - .5) * 130 - 20; f[i] = acak() * 6.28; }
     const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(a, 3)); g.setAttribute('f', new BufferAttribute(f, 1));
-    const m = new Points(g, new ShaderMaterial({ transparent: true, depthWrite: false, blending: AdditiveBlending, uniforms: { w: { value: 0 }, s: { value: 1 } }, vertexShader: 'attribute float f;uniform float w,s;varying float a;void main(){vec3 p=position;p.y+=sin(w*.25+f)*3.;p.x+=cos(w*.18+f*2.)*2.;vec4 m=modelViewMatrix*vec4(p,1.);a=.35+.35*sin(w*.8+f*3.);gl_PointSize=s*170./-m.z;gl_Position=projectionMatrix*m;}', fragmentShader: 'varying float a;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(.78,.6,1.,smoothstep(.5,.05,d)*a*.55);}' })); scene.add(m); return m; })();
+    const m = new Points(g, new ShaderMaterial({ transparent: true, depthWrite: false, blending: AdditiveBlending, uniforms: { w: { value: 0 }, s: { value: 1 } }, vertexShader: 'attribute float f;uniform float w,s;varying float a;void main(){vec3 p=position;p.y+=sin(w*.25+f)*3.;p.x+=cos(w*.18+f*2.)*2.;vec4 m=modelViewMatrix*vec4(p,1.);a=(.35+.35*sin(w*.8+f*3.))*smoothstep(45.,95.,-m.z);gl_PointSize=s*min(4.,170./max(1.,-m.z));gl_Position=projectionMatrix*m;}', fragmentShader: 'varying float a;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(.78,.6,1.,smoothstep(.5,.05,d)*a*.55);}' })); scene.add(m); return m; })();
 
   // ---------------------------------------------------------------- pasca-olah
   let komposer, ao, bloom;
@@ -331,34 +381,39 @@ function mulai() {
   for (const n of ['pointerup', 'pointercancel']) pegang?.addEventListener(n, () => { seret = null; });
   pegang?.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') putarMau -= .25; else if (e.key === 'ArrowRight') putarMau += .25; else return; e.preventDefault(); });
 
-  // 0..1 pembuka, 1..6 lima lapis terkupas, 6..7 rakit kembali, 7..8 kabel masuk
+  // 0..1 pembuka, 1..6 lima lapis terkupas, 6..8 rakit kembali dan kabel banana nyolok, 8..10 kabel dilepas dan USB masuk
   function kemajuan() {
     if (kerasP !== null) return kerasP;
     const y = scrollY, h = innerHeight, k0 = kupas.offsetTop - h * .55, k1 = kupas.offsetTop, k2 = k1 + kupas.offsetHeight - h, f1 = flash.offsetTop;
     if (y < k0) return 0; if (y < k1) return (y - k0) / (k1 - k0);
-    if (y < k2) return 1 + (y - k1) / (k2 - k1) * 5;
-    return 6 + jepit((y - k2) / Math.max(1, f1 - k2)) * 2;
+    if (y < k2) return 1 + (y - k1) / (k2 - k1) * 7;
+    return 8 + jepit((y - k2) / Math.max(1, f1 - k2)) * 2;
   }
   // kamera: sudut, tinggi, jarak, titik pandang, geser layar (x,y), sudut lampu. Tahap 3 memutar ke belakang, lalu genap satu putaran.
   const K2 = Math.PI * 2;
   const KAM = kecil ? [
-    [0, .16, .5, 262, 11, 0, .2, 0], [1, .4, .5, 276, 14, 0, .2, 0], [2, .3, .46, 300, 19, 0, .19, 0], [2.3, .3, .46, 300, 19, 0, .19, 0], [3, 2.8, .42, 300, 19, 0, .19, 2.6], [3.35, 2.86, .42, 300, 19, 0, .19, 2.66], [4, K2 + .24, .42, 310, 20, 0, .19, K2], [5, K2 + .48, .56, 330, 24, 0, .19, K2], [5.9, K2 + .58, .66, 322, 28, 0, .19, K2], [7, K2 + 1.02, .36, 290, 12, 0, .22, K2], [8, K2 + 1.08, .34, 284, 12, .02, .22, K2],
+    [0, .16, .5, 262, 11, 0, .2, 0], [1, .4, .5, 276, 14, 0, .2, 0], [2, .3, .46, 300, 19, 0, .19, 0], [2.3, .3, .46, 300, 19, 0, .19, 0], [3, 2.8, .42, 300, 19, 0, .19, 2.6], [3.35, 2.86, .42, 300, 19, 0, .19, 2.66], [4, K2 + .24, .42, 310, 20, 0, .19, K2], [4.4, K2 + .4, .46, 300, 22, 0, .19, K2], [5.15, K2 + .62, .42, 162, 26, 0, .19, K2], [6.02, K2 + .74, .4, 148, 25.5, 0, .19, K2], [7, K2 + .45, .54, 530, 0, -.085, .17, K2], [8.1, K2 + .41, .54, 524, 0, -.085, .17, K2], [9, K2 + 1.02, .36, 290, 12, 0, .22, K2], [10, K2 + 1.08, .34, 284, 12, .02, .22, K2],
   ] : [
-    [0, .16, .45, 150, 10.5, .215, -.01, 0], [1, .42, .48, 158, 14, .21, 0, 0], [2, .34, .42, 206, 14, .21, 0, 0], [2.3, .34, .42, 206, 14, .21, 0, 0], [3, 2.8, .4, 180, 18, .21, 0, 2.6], [3.35, 2.86, .4, 180, 18, .21, 0, 2.66], [4, K2 + .24, .38, 196, 19, .21, 0, K2], [5, K2 + .5, .56, 212, 24, .21, 0, K2], [5.9, K2 + .6, .66, 206, 28, .21, 0, K2], [7, K2 + 1.0, .34, 180, 12, .2, 0, K2], [8, K2 + 1.1, .3, 168, 12, .2, 0, K2],
+    [0, .16, .45, 150, 10.5, .215, -.01, 0], [1, .42, .48, 158, 14, .21, 0, 0], [2, .34, .42, 206, 14, .21, 0, 0], [2.3, .34, .42, 206, 14, .21, 0, 0], [3, 2.8, .4, 180, 18, .21, 0, 2.6], [3.35, 2.86, .4, 180, 18, .21, 0, 2.66], [4, K2 + .24, .38, 196, 19, .21, 0, K2], [4.4, K2 + .4, .44, 190, 21, .21, 0, K2], [5.15, K2 + .62, .42, 92, 26, .21, 0, K2], [6.02, K2 + .74, .4, 80, 25.5, .21, 0, K2], [7, K2 + .45, .5, 290, -6, .175, 0, K2], [8.1, K2 + .41, .5, 284, -6, .175, 0, K2], [9, K2 + 1.0, .34, 180, 12, .2, 0, K2], [10, K2 + 1.1, .3, 168, 12, .2, 0, K2],
   ];
   const bacaKam = (p) => { let i = 0; while (i < KAM.length - 2 && p > KAM[i + 1][0]) i++; const a = KAM[i], b = KAM[i + 1], t = lembut((p - a[0]) / (b[0] - a[0])); return a.map((v, j) => campur(v, b[j], t)); };
 
   function susun(p) {
     const rakit = 1 - lembut((p - 6.1) / .95), l = (a) => lembut((p - a) / .85) * rakit, m = 1 - lembut(masuk);
-    const buka = lembut((p - .95) / .55) * rakit, dpn = lembut((p - 1.5) / .5) * rakit, blk = lembut((p - 2.5) / .55) * rakit, atas = l(4), sns = l(5);
+    const buka = lembut((p - .95) / .55) * rakit, dpn = lembut((p - 1.5) / .5) * rakit, blk = lembut((p - 2.5) / .55) * rakit, atas = l(4), sns = lembut((p - 4.5) / .6) * rakit;
     tutup.position.y = buka * 26 + atas * 8 + sns * 10 + m * 34; tutup.rotation.z = buka * .06;
     papan.position.y = atas * 17 + sns * 10 + m * 18;
     depan.position.z = dpn * 24 + m * 26; depan.rotation.x = dpn * -.1; belakang.position.z = -blk * 20 - m * 20; badan.position.y = -m * .001;
     // modul sensor: keluar, lalu berbalik memperlihatkan dua R050
+    // R050 kedua melayang, turun menumpuk di atas yang pertama, lalu disolder
+    atasR.position.y = atasR.userData.y + lembut((p - 4.3) / .25) * (1 - lembut((p - 5.3) / .4)) * 4.6;
+    sambung.visible = p < 4.3 || p > 5.66;
     isiSensor.rotation.x = Math.PI + sns * Math.PI * .999; isiSensor.rotation.y = 0;
     isiSensor.position.set(campur(SX, 0, sns), SY + sns * 12.5 + m * 8, SZ * (1 - sns) + sns * 3);
-    const plug = lembut((p - 7) / .85); kabel.position.set(campur(96, px(668) + 12.7 + .35, plug), YP + .12 + 1 + 1.62, pz(486)); kabel.visible = p > 6.6;
-    nyala.value = jepit((p - 7.8) / .2); ledDaya.material.emissiveIntensity = nyala.value * 2.4; ledData.material.emissiveIntensity = nyala.value * 1.5 * (tenang ? 1 : (.5 + .5 * Math.sign(Math.sin(w * 13) + Math.sin(w * 7.3))));
+    const plug = lembut((p - 9) / .85); kabel.position.set(campur(96, px(668) + 12.7 + .35, plug), YP + .12 + 1 + 1.62, pz(486)); kabel.visible = p > 8.6;
+    colok.forEach((k, i) => { k.visible = p > 6.5 && p < 8.75; k.position.z = (1 - lembut((p - 6.6 - i * .12) / .6) + lembut((p - 8.05 - (3 - i) * .05) / .5)) * 165; });
+    const redup = 1 - lembut((p - 5.9) / .3) * .9; tepi.intensity = .4 * redup; tepi2.intensity = .45 * redup;
+    nyala.value = jepit((p - 9.8) / .2); ledDaya.material.emissiveIntensity = nyala.value * 2.4; ledData.material.emissiveIntensity = nyala.value * 1.5 * (tenang ? 1 : (.5 + .5 * Math.sign(Math.sin(w * 13) + Math.sin(w * 7.3))));
     lantai.material.uniforms.bayang.value = 1; lantai.material.uniforms.n.value = 1 - m * .7;
     for (const [a, b] of kembar) { b.position.copy(a.position); b.rotation.copy(a.rotation); }
     const s1 = isiSensor, s2 = kembar[4][1].children[0]; s2.position.copy(s1.position); s2.rotation.copy(s1.rotation);
@@ -366,12 +421,12 @@ function mulai() {
 
   // label soket: garis dan tulisan yang menempel pada posisi 3D
   const papanLabel = document.getElementById('label'), NS = 'http://www.w3.org/2000/svg', titikA = new Vector3(), titikB = new Vector3();
-  const LABEL = [...[['VBS', -13.2], ['GND', -4.4], ['IN\u2212', 4.4], ['GND', 13.2]].map(([n, x]) => [n, 1, depan, [x, 5.2, D / 2 + 1], [x, -4.5, D / 2 + 1]]), ['+ ke IN+', 2, belakang, [XD, YD, -D / 2 - .4], [XD - 11, YD + 13, -D / 2 - 2]], ['\u2212 ke GND', 2, belakang, [XD + 3.5, YD + 2.7, -D / 2 - 2], [XD + 6, YD + 13, -D / 2 - 2]]]
+  const LABEL = [...[['VBS', -13.2], ['GND', -4.4], ['IN\u2212', 4.4], ['GND', 13.2]].map(([n, x]) => [n, 1, depan, [x, 5.2, D / 2 + 1], [x, -4.5, D / 2 + 1]]), ['+ ke IN+', 2, belakang, [XD, YD, -D / 2 - .4], [XD - 11, YD + 13, -D / 2 - 2]], ['2 × R050 = R025', 3, atasR, [1.5, 0, 1.4], [7, -3, 12]], ['Probe untuk VBS', 4, colok[0], [47.5, 1.5, 78.5], [49, 0, 84.5]], ['Buaya untuk IN\u2212', 4, colok[3], [58, 5.6, 27.2], kecil ? [44, 17, 12] : [58, 18, 18]], ['\u2212 ke GND', 2, belakang, [XD + 3.5, YD + 2.7, -D / 2 - 2], [XD + 6, YD + 13, -D / 2 - 2]]]
     .map(([n, lapis_, g, a, b]) => { const grup = document.createElementNS(NS, 'g'), garis = document.createElementNS(NS, 'path'), teks = document.createElementNS(NS, 'text'); teks.textContent = n; grup.append(garis, teks); papanLabel.append(grup); return { lapis_, g, a, b, grup, garis, teks, atas: b[1] > a[1] }; });
   function label() {
     kam.updateMatrixWorld(); alat.updateMatrixWorld();
     for (const l of LABEL) {
-      const k = l.lapis_ === 1 ? lembut((P - 1.85) / .15) * (1 - lembut((P - 2.35) / .12)) : lembut((P - 2.93) / .12) * (1 - lembut((P - 3.42) / .12));
+      const k = l.lapis_ === 4 ? lembut((P - 7.5) / .14) * (1 - lembut((P - 7.98) / .08)) : l.lapis_ === 3 ? lembut((P - 5.66) / .12) * (1 - lembut((P - 6.04) / .1)) : l.lapis_ === 1 ? lembut((P - 1.85) / .15) * (1 - lembut((P - 2.35) / .12)) : lembut((P - 2.93) / .12) * (1 - lembut((P - 3.42) / .12));
       l.grup.style.opacity = k; if (k <= 0) continue;
       const ke = (v, o) => { o.set(...v).applyMatrix4(l.g.matrixWorld).project(kam); return [(o.x + 1) / 2 * lebar, (1 - o.y) / 2 * tinggi]; };
       const [x1, y1] = ke(l.a, titikA), [x2, y2] = ke(l.b, titikB);
@@ -384,14 +439,14 @@ function mulai() {
     if (!tenang && !hemat) w += dt; if (masuk < 1) masuk = Math.min(1, masuk + dt / 1.9);
     if (!seret) { const n = 1 - Math.exp(-dt * (P > .1 ? 4 : .6)); if (P > .1) { putarMau += (0 - putarMau) * n; } angkatMau += (0 - angkatMau) * n; }
     putar += (putarMau - putar) * (1 - Math.exp(-dt * 10)); angkat += (angkatMau - angkat) * (1 - Math.exp(-dt * 10));
-    if (P !== Pb || masuk < 1 || perluBayang) { susun(P); renderer.shadowMap.needsUpdate = true; perluBayang = masuk < 1; Pb = P; } else if (P > 7.5) susun(P);
+    if (P !== Pb || masuk < 1 || perluBayang) { susun(P); renderer.shadowMap.needsUpdate = true; perluBayang = masuk < 1; Pb = P; } else if (P > 9.5) susun(P);
     const [, sdt, tg, jr, ty, gx, gy, sl] = bacaKam(P), ayun = tenang || hemat ? 0 : Math.sin(w * .35) * .07 * (1 - jepit(P)), th = jepit(tg + angkat, .12, 1.2), j = jr * (kam.aspect < 1.5 && !kecil ? 1.5 / kam.aspect : 1) * (1 + (1 - lembut(masuk)) * .16);
     const sd = sdt - putar + ayun - (1 - lembut(masuk)) * .5;
     kam.position.set(Math.sin(sd) * Math.cos(th) * j, ty + Math.sin(th) * j, Math.cos(sd) * Math.cos(th) * j); kam.lookAt(0, ty, 0);
     kam.setViewOffset(lebar, tinggi, -gx * lebar, gy * tinggi, lebar, tinggi); kam.updateProjectionMatrix();
     rig.rotation.y = sl; scene.environmentRotation.y = sl; label();
     lantai.material.uniforms.w.value = debu.material.uniforms.w.value = denyut.value = w;
-    const n = P < .7 || P > 6.3 ? -1 : P < 1.5 ? 0 : P < 2.45 ? 1 : P < 3.55 ? 2 : P < 4.85 ? 3 : 4; if (n !== lapisKini) { lapisKini = n; lapis.forEach((e, i) => e.classList.toggle('kini', i === n)); }
+    const n = P < .7 || P > 8.3 ? -1 : P < 1.5 ? 0 : P < 2.45 ? 1 : P < 3.55 ? 2 : P < 4.85 ? 3 : P < 6.35 ? 4 : 5; if (n !== lapisKini) { lapisKini = n; lapis.forEach((e, i) => e.classList.toggle('kini', i === n)); }
     if (komposer) komposer.render(); else renderer.render(scene, kam);
   }
   // berhenti menggambar bila kanvas tertutup isi atau tab tersembunyi; turunkan mutu bila perangkat lambat

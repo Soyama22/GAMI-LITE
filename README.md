@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo-gelap.webp" width="620" alt="GAMI Lite"></p>
+
 # GAMI Lite: Onion Fixit Probe
 
 > Current measurement probe untuk teknisi handphone, berbasis ESP32-C3.

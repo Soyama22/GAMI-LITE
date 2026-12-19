@@ -351,11 +351,11 @@ function mulai() {
   let lapisKini = -2, Pb = -1, perluBayang = true;
   function gambar(dt) {
     const mau = kemajuan(); P = kerasP !== null || tenang ? mau : P + (mau - P) * (1 - Math.exp(-dt * 7)); if (Math.abs(mau - P) < .0005) P = mau;
-    if (!tenang) w += dt; if (masuk < 1) masuk = Math.min(1, masuk + dt / 1.9);
+    if (!tenang && !hemat) w += dt; if (masuk < 1) masuk = Math.min(1, masuk + dt / 1.9);
     if (!seret) { const n = 1 - Math.exp(-dt * (P > .1 ? 4 : .6)); if (P > .1) { putarMau += (0 - putarMau) * n; } angkatMau += (0 - angkatMau) * n; }
     putar += (putarMau - putar) * (1 - Math.exp(-dt * 10)); angkat += (angkatMau - angkat) * (1 - Math.exp(-dt * 10));
     if (P !== Pb || masuk < 1 || perluBayang) { susun(P); renderer.shadowMap.needsUpdate = true; perluBayang = masuk < 1; Pb = P; } else if (P > 6.5) susun(P);
-    const [, sdt, tg, jr, ty, gx, gy] = bacaKam(P), ayun = tenang ? 0 : Math.sin(w * .35) * .07 * (1 - jepit(P)), th = jepit(tg + angkat, .12, 1.2), j = jr * (kam.aspect < 1.5 && !kecil ? 1.5 / kam.aspect : 1) * (1 + (1 - lembut(masuk)) * .16);
+    const [, sdt, tg, jr, ty, gx, gy] = bacaKam(P), ayun = tenang || hemat ? 0 : Math.sin(w * .35) * .07 * (1 - jepit(P)), th = jepit(tg + angkat, .12, 1.2), j = jr * (kam.aspect < 1.5 && !kecil ? 1.5 / kam.aspect : 1) * (1 + (1 - lembut(masuk)) * .16);
     const sd = sdt - putar + ayun - (1 - lembut(masuk)) * .5;
     kam.position.set(Math.sin(sd) * Math.cos(th) * j, ty + Math.sin(th) * j, Math.cos(sd) * Math.cos(th) * j); kam.lookAt(0, ty, 0);
     kam.setViewOffset(lebar, tinggi, -gx * lebar, gy * tinggi, lebar, tinggi); kam.updateProjectionMatrix();
@@ -364,13 +364,24 @@ function mulai() {
     if (komposer) komposer.render(); else renderer.render(scene, kam);
   }
   // berhenti menggambar bila kanvas tertutup isi atau tab tersembunyi; turunkan mutu bila perangkat lambat
+  let hitung = 0, macet = 0, mutu = 0, hemat = false;
+  function turunkan() {
+    const L = halus ? ['ao', 'rasio', 'rasio', 'polos', 'hemat'] : ['rasio', 'rasio', 'hemat'], a = macet > 2 ? L.length - 1 : mutu; // sangat lambat: langsung ke bawah
+    for (; mutu < L.length && mutu <= a; mutu++) {
+      if (L[mutu] === 'ao') ao.enabled = false;
+      else if (L[mutu] === 'rasio') { rasio *= .8; ukuran(); }
+      else if (L[mutu] === 'polos') { komposer = null; bening.transmission = 0; Object.assign(bening, { transparent: true, opacity: .13, depthWrite: false, needsUpdate: true }); }
+      else { hemat = true; masuk = 1; } // gambar hanya saat digulir atau diputar
+    }
+    document.documentElement.dataset.mutu = mutu; perlu = true;
+  }
   function putaran(t) {
     if (!hidup) return; requestAnimationFrame(putaran);
-    const dt = Math.min(.05, (t - lalu) / 1000 || .016), mentah = t - lalu; lalu = t;
+    const dt = Math.min(hemat ? .2 : .05, (t - lalu) / 1000 || .016), mentah = t - lalu; lalu = t;
     const tampak = isi.getBoundingClientRect().top > 0; kanvas.style.visibility = tampak ? 'visible' : 'hidden'; if (!tampak) return;
-    if (tenang && !perlu && kemajuan() === P && Math.abs(putar - putarMau) < .001) return; perlu = false;
+    if ((tenang || hemat) && !perlu && kemajuan() === P && Math.abs(putar - putarMau) < .001 && Math.abs(angkat - angkatMau) < .001) { hitung = 0; return; } perlu = false;
     gambar(dt);
-    if (kerasP === null && masuk >= 1 && mentah < 400) { lambat = lambat * .95 + mentah * .05; if (lambat > 27) { if (ao?.enabled) ao.enabled = false; else if (rasio > .6) { rasio *= .8; ukuran(); } lambat = 16; } }
+    if (kerasP === null && !hemat && ++hitung > 2) { macet = mentah > 120 ? macet + 1 : 0; lambat += (Math.min(mentah, 100) - lambat) * .05; if (macet > 2 || (hitung > 40 && lambat > 27)) { turunkan(); lambat = 16; hitung = macet = 0; } }
   }
   const nyalakan = () => { if (hidup || document.hidden) return; hidup = true; lalu = performance.now(); requestAnimationFrame(putaran); };
   document.addEventListener('visibilitychange', () => { if (document.hidden) hidup = false; else nyalakan(); });

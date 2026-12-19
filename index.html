@@ -50,7 +50,7 @@
         <li data-lapis><h3>Empat soket banana</h3><p>Dari kiri: VBS, GND, IN−, GND. Kedua soket hitam berbagi ground yang sama.</p></li>
         <li data-lapis><h3>Soket DC</h3><p>Di panel belakang, segaris dengan soket banana paling kanan. Kutub + ke IN+, kutub − ke ground bersama.</p></li>
         <li data-lapis><h3>ESP32-C3 SuperMini</h3><p>Duduk di PCB ungu satu lapis, dengan port USB-C di sisi casing.</p></li>
-        <li data-lapis><h3>Sensor INA226</h3><p>Membaca arus lewat shunt 0,05 Ω, dari dua resistor R100 yang ditumpuk.</p></li>
+        <li data-lapis><h3>Sensor INA226</h3><p>Cabut resistor R100 bawaan INA, ganti dengan R050 disusun saling menumpuk.</p></li>
       </ol>
     </div>
   </div>
@@ -154,7 +154,7 @@
           <tr><td>R1, R2</td><td>Resistor 10k</td><td>2</td></tr>
           <tr><td>R3</td><td>Resistor 3k3</td><td>1</td></tr>
           <tr><td>D1</td><td>Dioda 1N4148W</td><td>1</td></tr>
-          <tr><td>Shunt</td><td>Resistor R100 (0,1 Ω), ditumpuk di modul INA226</td><td>1</td></tr>
+          <tr><td>Shunt</td><td>Resistor R050, disusun saling menumpuk, pengganti R100 bawaan INA226</td><td>2</td></tr>
           <tr><td>J1, J3</td><td>Soket banana merah</td><td>2</td></tr>
           <tr><td>J2, J4</td><td>Soket banana hitam</td><td>2</td></tr>
           <tr><td>J5</td><td>Soket DC untuk panel</td><td>1</td></tr>
@@ -162,7 +162,7 @@
       </table></div>
     </div>
     <ol class="langkah">
-      <li>Tumpuk satu resistor R100 tepat di atas R100 bawaan modul INA226, lalu solder kedua ujungnya. Shunt menjadi 0,05 Ω, sesuai hitungan firmware.</li>
+      <li>Cabut resistor R100 bawaan INA, ganti dengan R050 disusun saling menumpuk. Solder kedua ujungnya.</li>
       <li>Solder R1, R2, dan R3 ke PCB.</li>
       <li>Pasang D1. Garis katodanya menghadap ke pin VBS.</li>
       <li>Solder ESP32-C3 di atas pad, sisi chip di atas, USB ke arah luar papan.</li>

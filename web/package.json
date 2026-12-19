@@ -1,0 +1,8 @@
+{
+  "name": "gami-lite-web",
+  "private": true,
+  "type": "module",
+  "scripts": { "bangun": "node bangun.mjs" },
+  "dependencies": { "three": "0.183.0" },
+  "devDependencies": { "rolldown": "1.1.3" }
+}

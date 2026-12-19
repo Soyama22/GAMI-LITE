@@ -41,6 +41,8 @@ Berkas ini sudah lengkap (bootloader, tabel partisi, dan aplikasi), jadi cukup d
 | VBS | D1 (katoda ke VBS), lalu R3 3k3 | GPIO1 |
 | IN− | R2 10k, dengan R1 10k ke GND | GPIO0 |
 
+**Shunt 0,05 Ω:** tumpuk satu resistor R100 (0,1 Ω) di atas R100 bawaan modul INA226, lalu solder kedua ujungnya. Firmware menghitung arus dengan nilai ini; kalau hanya satu R100, arus terbaca dua kali lipat.
+
 - [Diagram pengkabelan (PDF)](schematic/gami-lite-pengkabelan.pdf), cocok untuk pemula
 - [Skema teknis (PDF)](schematic/gami-lite-skema.pdf), dengan nomor pin
 
@@ -60,9 +62,10 @@ Ada dua cara mendapatkan PCB, dan langkah perakitannya sama:
 | `firmware/` | File binary (.bin) siap flash |
 | `schematic/` | Diagram pengkabelan dan skema teknis (PDF dan SVG) |
 | `pcb/` | Layout PCB dan berkas transfer toner |
-| `docs/` | Sumber situs web |
+| `docs/` | Halaman situs web |
+| `web/` | Sumber adegan 3D (three.js) |
 
-Situs diterbitkan dari cabang `gh-pages`. Setelah mengubah isi repo dan commit, jalankan `./publish.sh`.
+Situs diterbitkan dari cabang `gh-pages`. Setelah mengubah isi repo dan commit, jalankan `./publish.sh`. Kalau mengubah adegan 3D, bangun dulu dengan `cd web && npm install && npm run bangun`.
 
 ## Lisensi
 

@@ -9,6 +9,9 @@ Rilis pertama di GitHub, firmware 2.2.0.
 - SDA ada di GPIO3 dan SCL di GPIO2. Di skema EasyEDA awal, kedua label ini tertukar.
 - Katoda D1 menghadap ke VBS. Di skema visual awal, dioda terpasang terbalik.
 - GPIO0 membaca titik tengah R1 dan R2. Di skema visual awal, letak resistornya keliru.
+- Shunt INA226 adalah 0,05 Ω, dari dua resistor R100 yang ditumpuk. Sekarang tertulis di skema dan panduan rakit.
+
+**Situs web** menampilkan model 3D GAMI Lite sesuai alat aslinya. Saat digulir, lapisannya terbuka satu per satu.
 
 **Catatan PCB:** pada PDF layout, tulisan SDA dan SCL di samping header tertukar. Jalur tembaganya sudah benar, jadi modul INA226 tetap dipasang dengan VCC di pad kotak.
 

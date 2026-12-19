@@ -14,7 +14,7 @@
 
 ## Apa itu GAMI Lite?
 
-GAMI Lite adalah probe pengukuran arus untuk diagnosis kerusakan handphone. Hardware dibuat oleh **Gamma**, **Rizal Fikri**, dan **Ivan Mabruy** (ONION FIXIT) untuk membantu teknisi handphone menganalisa konsumsi arus saat proses boot dan operasi perangkat.
+GAMI Lite adalah probe pengukuran arus untuk diagnosis kerusakan handphone. Konsep alat oleh **Rizal Fikri**, PCB dan skematik oleh **Gamma**, casing oleh **Ivan Mabrury** (ONION FIXIT), untuk membantu teknisi handphone menganalisa konsumsi arus saat proses boot dan operasi perangkat.
 
 ## Flash firmware
 
@@ -87,7 +87,10 @@ Situs diterbitkan dari cabang `gh-pages`. Setelah mengubah isi repo dan commit, 
 
 ## Kredit
 
-- **Hardware by** [Gamma](https://github.com/Soyama22), Rizal Fikri, dan Ivan Mabruy
-- **Deployment by** [Beel Dominance](https://github.com/666midnightdev)
+- **PCB dan skematik**: [Gamma](https://github.com/Soyama22)
+- **Konsep alat**: Rizal Fikri
+- **Casing**: Ivan Mabrury
+- **Firmware**: [Gamma](https://github.com/Soyama22) dan Rizal Fikri
+- **Develop web**: [Beel Dominance](https://github.com/666midnightdev)
 
 *Peel Deeper, Reach The Next Level*

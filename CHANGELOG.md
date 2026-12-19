@@ -7,6 +7,8 @@
 - Soket banana dari kiri: VBS (merah), GND (hitam), IN− (merah), GND (hitam).
 - Soket DC di panel belakang, segaris dengan banana paling kanan: + ke IN+, − ke GND bersama.
 
+**Shunt INA226:** R100 bawaan dicabut, ganti dengan R050 disusun saling menumpuk.
+
 **Firmware** tidak berubah. USB CDC On Boot sudah aktif di 2.2.0.
 
 ## 19 Desember 2026
@@ -18,7 +20,6 @@ Rilis pertama di GitHub, firmware 2.2.0.
 - SDA ada di GPIO3 dan SCL di GPIO2. Di skema EasyEDA awal, kedua label ini tertukar.
 - Katoda D1 menghadap ke VBS. Di skema visual awal, dioda terpasang terbalik.
 - GPIO0 membaca titik tengah R1 dan R2. Di skema visual awal, letak resistornya keliru.
-- Shunt INA226 adalah 0,05 Ω, dari dua resistor R100 yang ditumpuk. Sekarang tertulis di skema dan panduan rakit.
 
 **Situs web** menampilkan model 3D GAMI Lite sesuai alat aslinya. Saat digulir, lapisannya terbuka satu per satu.
 

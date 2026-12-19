@@ -225,14 +225,14 @@ function mulai() {
     const si = std('#0e2f75', .5, 0), b = new Mesh(new BoxGeometry(19, 1.6, 20.3), [si, si, papanMat('ina', 1), std('#1546a8', .4, 0, { clearcoat: .5 }), si, si]);
     b.castShadow = b.receiveShadow = true; isiSensor.add(b);
     const y = .8, p = (u, v) => [(u - 95) / 10, (v - 101.5) / 10];
-    // dua R100 ditumpuk
+    // dua R050 ditumpuk
     const rx = p(121, 0)[0], rz = p(0, 101.5)[1];
     for (let n = 0; n < 2; n++) {
       const yy = y + .42 + n * .72; tambah(isiSensor, kotak(3.1, .62, 5.2, .08), gelap, rx, yy, rz);
       for (const k of [-1, 1]) tambah(isiSensor, kotak(3.16, .68, .95, .12), timah, rx, yy, rz + k * 2.85);
     }
     for (const k of [-1, 1]) { const s = tambah(isiSensor, new SphereGeometry(1, 24, 12), timah, rx, y + .3, rz + k * 3.25); s.scale.set(1.55, 1.05, .62); }
-    { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const k = c.getContext('2d'); k.fillStyle = '#fff'; k.textAlign = 'center'; k.font = '700 92px "Plus Jakarta Sans",sans-serif'; k.fillText('R100', 128, 96); const t = new CanvasTexture(c); t.anisotropy = aniso; const m = new Mesh(new PlaneGeometry(4, 2), new MeshStandardMaterial({ color: '#e9e6f2', alphaMap: t, transparent: true, roughness: .6 })); m.rotation.set(-Math.PI / 2, 0, -Math.PI / 2); m.position.set(rx, y + 1.46, rz); isiSensor.add(m); }
+    { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const k = c.getContext('2d'); k.fillStyle = '#fff'; k.textAlign = 'center'; k.font = '700 92px "Plus Jakarta Sans",sans-serif'; k.fillText('R050', 128, 96); const t = new CanvasTexture(c); t.anisotropy = aniso; const m = new Mesh(new PlaneGeometry(4, 2), new MeshStandardMaterial({ color: '#e9e6f2', alphaMap: t, transparent: true, roughness: .6 })); m.rotation.set(-Math.PI / 2, 0, -Math.PI / 2); m.position.set(rx, y + 1.46, rz); isiSensor.add(m); }
     // INA226 MSOP-10
     const [cx, cz] = p(76, 66); tambah(isiSensor, kotak(3, 1, 3, .12), chip, cx, y + .6, cz);
     for (let i = 0; i < 5; i++) for (const k of [-1, 1]) tambah(isiSensor, kotak(1, .16, .24, .04), timah, cx + k * 1.9, y + .12, cz - 1 + i * .5);
@@ -354,7 +354,7 @@ function mulai() {
     tutup.position.y = buka * 26 + atas * 8 + sns * 10 + m * 34; tutup.rotation.z = buka * .06;
     papan.position.y = atas * 17 + sns * 10 + m * 18;
     depan.position.z = dpn * 24 + m * 26; depan.rotation.x = dpn * -.1; belakang.position.z = -blk * 20 - m * 20; badan.position.y = -m * .001;
-    // modul sensor: keluar, lalu berbalik memperlihatkan dua R100
+    // modul sensor: keluar, lalu berbalik memperlihatkan dua R050
     isiSensor.rotation.x = Math.PI + sns * Math.PI * .999; isiSensor.rotation.y = 0;
     isiSensor.position.set(campur(SX, 0, sns), SY + sns * 12.5 + m * 8, SZ * (1 - sns) + sns * 3);
     const plug = lembut((p - 7) / .85); kabel.position.set(campur(96, px(668) + 12.7 + .35, plug), YP + .12 + 1 + 1.62, pz(486)); kabel.visible = p > 6.6;

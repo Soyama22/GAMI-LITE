@@ -54,7 +54,7 @@ Firmware dibangun dengan **USB CDC On Boot aktif**: data probe keluar lewat port
 | Soket DC, + | Panel belakang | IN+ |
 | Soket DC, − | Panel belakang | GND bersama |
 
-**Shunt 0,05 Ω:** tumpuk satu resistor R100 (0,1 Ω) di atas R100 bawaan modul INA226, lalu solder kedua ujungnya. Firmware menghitung arus dengan nilai ini; kalau hanya satu R100, arus terbaca dua kali lipat.
+**Shunt:** cabut resistor R100 bawaan INA, ganti dengan R050 disusun saling menumpuk. Solder kedua ujungnya.
 
 - [Diagram pengkabelan (PDF)](schematic/gami-lite-pengkabelan.pdf), cocok untuk pemula
 - [Skema teknis (PDF)](schematic/gami-lite-skema.pdf), dengan nomor pin

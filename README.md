@@ -30,6 +30,8 @@ esptool.py --chip esp32c3 --port /dev/ttyUSB0 write_flash 0x0 firmware/gami-lite
 
 Berkas ini sudah lengkap (bootloader, tabel partisi, dan aplikasi), jadi cukup ditulis sekali di alamat `0x0`. Hash-nya ada di [`firmware/SHA256SUMS`](firmware/SHA256SUMS).
 
+Firmware dibangun dengan **USB CDC On Boot aktif**: data probe keluar lewat port USB-C ESP32-C3, tanpa konverter serial tambahan.
+
 ## Skema
 
 ![Diagram pengkabelan GAMI Lite](schematic/gami-lite-pengkabelan.svg)
@@ -42,6 +44,15 @@ Berkas ini sudah lengkap (bootloader, tabel partisi, dan aplikasi), jadi cukup d
 | SCL | langsung | GPIO2 |
 | VBS | D1 (katoda ke VBS), lalu R3 3k3 | GPIO1 |
 | IN− | R2 10k, dengan R1 10k ke GND | GPIO0 |
+
+| Soket | Letak | Ke |
+|---|---|---|
+| Banana 1, merah | Panel depan, paling kiri | VBS |
+| Banana 2, hitam | Panel depan | GND bersama |
+| Banana 3, merah | Panel depan | IN− |
+| Banana 4, hitam | Panel depan, paling kanan | GND bersama |
+| Soket DC, + | Panel belakang | IN+ |
+| Soket DC, − | Panel belakang | GND bersama |
 
 **Shunt 0,05 Ω:** tumpuk satu resistor R100 (0,1 Ω) di atas R100 bawaan modul INA226, lalu solder kedua ujungnya. Firmware menghitung arus dengan nilai ini; kalau hanya satu R100, arus terbaca dua kali lipat.
 

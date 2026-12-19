@@ -21,6 +21,7 @@
 </head>
 <body>
 <canvas id="adegan" aria-hidden="true"></canvas>
+<svg id="label" aria-hidden="true"></svg>
 <header class="atas">
   <a class="merek" href="#awal"><img src="ikon-192.png" width="40" height="40" alt="ONION FIXIT">GAMI Lite</a>
   <nav aria-label="Utama">
@@ -46,7 +47,8 @@
       <h2 id="jk">Peel deeper</h2>
       <ol class="lapis">
         <li data-lapis><h3>Tutup bening</h3><p>Akrilik bening di atas casing putih. Papan di dalamnya terlihat tanpa perlu dibuka.</p></li>
-        <li data-lapis><h3>Empat soket banana</h3><p>Dua merah dan dua hitam di panel depan, untuk kabel probe.</p></li>
+        <li data-lapis><h3>Empat soket banana</h3><p>Dari kiri: VBS, GND, IN−, GND. Kedua soket hitam berbagi ground yang sama.</p></li>
+        <li data-lapis><h3>Soket DC</h3><p>Di panel belakang, berseberangan dengan soket banana. Kutub + ke IN+, kutub − ke ground bersama.</p></li>
         <li data-lapis><h3>ESP32-C3 SuperMini</h3><p>Duduk di PCB ungu satu lapis, dengan port USB-C di sisi casing.</p></li>
         <li data-lapis><h3>Sensor INA226</h3><p>Membaca arus lewat shunt 0,05 Ω, dari dua resistor R100 yang ditumpuk.</p></li>
       </ol>
@@ -89,7 +91,7 @@
     </div>
   </div>
   <figure id="p1" role="tabpanel" aria-labelledby="t1">
-    <div class="gulir" tabindex="0"><img src="diagram/pengkabelan.svg" width="1600" height="900" alt="Diagram pengkabelan modul INA226 ke ESP32-C3 SuperMini beserta R1, R2, R3 dan D1"></div>
+    <div class="gulir" tabindex="0"><img src="diagram/pengkabelan.svg" width="1600" height="1240" alt="Diagram pengkabelan modul INA226, ESP32-C3 SuperMini, empat soket banana, dan soket DC"></div>
     <figcaption>Cocok untuk pemula, dengan bentuk komponen dan warna kabel. <a href="schematic/gami-lite-pengkabelan.pdf">Unduh PDF</a></figcaption>
   </figure>
   <figure id="p2" role="tabpanel" aria-labelledby="t2" hidden>
@@ -98,14 +100,27 @@
   </figure>
   <div class="tabel">
     <table>
+      <thead><tr><th>Soket</th><th>Letak</th><th>Ke</th></tr></thead>
+      <tbody>
+        <tr><td>Banana 1, merah</td><td>Panel depan, paling kiri</td><td>VBS</td></tr>
+        <tr><td>Banana 2, hitam</td><td>Panel depan</td><td>GND bersama</td></tr>
+        <tr><td>Banana 3, merah</td><td>Panel depan</td><td>IN−</td></tr>
+        <tr><td>Banana 4, hitam</td><td>Panel depan, paling kanan</td><td>GND bersama</td></tr>
+        <tr><td>Soket DC, +</td><td>Panel belakang</td><td>IN+</td></tr>
+        <tr><td>Soket DC, −</td><td>Panel belakang</td><td>GND bersama</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="tabel">
+    <table>
       <thead><tr><th>Modul INA226</th><th>Lewat</th><th>ESP32-C3</th><th>Fungsi</th></tr></thead>
       <tbody>
         <tr><td>VCC</td><td>langsung</td><td>3.3</td><td>Daya modul sensor</td></tr>
         <tr><td>GND</td><td>langsung</td><td>G</td><td>Ground bersama</td></tr>
         <tr><td>SDA</td><td>langsung</td><td>GPIO3</td><td>Data I²C</td></tr>
         <tr><td>SCL</td><td>langsung</td><td>GPIO2</td><td>Clock I²C</td></tr>
-        <tr><td>VBS</td><td>D1, lalu R3 3k3</td><td>GPIO1</td><td>Uji ujung probe; katoda D1 ke VBS</td></tr>
-        <tr><td>IN−</td><td>R2 10k, dengan R1 10k ke GND</td><td>GPIO0</td><td>Tegangan ujung probe, dibagi dua</td></tr>
+        <tr><td>VBS</td><td>D1, lalu R3 3k3</td><td>GPIO1</td><td>Uji lewat banana 1; katoda D1 ke VBS</td></tr>
+        <tr><td>IN−</td><td>R2 10k, dengan R1 10k ke GND</td><td>GPIO0</td><td>Baca tegangan IN−, dibagi dua</td></tr>
       </tbody>
     </table>
   </div>
@@ -140,6 +155,9 @@
           <tr><td>R3</td><td>Resistor 3k3</td><td>1</td></tr>
           <tr><td>D1</td><td>Dioda 1N4148W</td><td>1</td></tr>
           <tr><td>Shunt</td><td>Resistor R100 (0,1 Ω), ditumpuk di modul INA226</td><td>1</td></tr>
+          <tr><td>J1, J3</td><td>Soket banana merah</td><td>2</td></tr>
+          <tr><td>J2, J4</td><td>Soket banana hitam</td><td>2</td></tr>
+          <tr><td>J5</td><td>Soket DC untuk panel</td><td>1</td></tr>
         </tbody>
       </table></div>
     </div>
@@ -149,6 +167,8 @@
       <li>Pasang D1. Garis katodanya menghadap ke pin VBS.</li>
       <li>Solder ESP32-C3 di atas pad, sisi chip di atas, USB ke arah luar papan.</li>
       <li>Pasang modul INA226. Cocokkan ujungnya: VCC di pad kotak, IN+ di ujung lain.</li>
+      <li>Sambungkan soket banana di panel depan. Dari kiri: merah ke VBS, hitam ke GND, merah ke IN−, hitam ke GND.</li>
+      <li>Sambungkan soket DC di panel belakang: + ke IN+, − ke GND bersama.</li>
       <li>Sebelum menyambung USB, ukur dengan multimeter: 3.3 dan G tidak boleh short.</li>
       <li>Sambungkan USB, lalu <a href="#flash">flash firmware</a>.</li>
     </ol>

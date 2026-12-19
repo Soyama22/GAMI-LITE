@@ -68,10 +68,10 @@ function mulai() {
   kunci.shadow.mapSize.set(halus ? 2048 : 1024, halus ? 2048 : 1024);
   Object.assign(kunci.shadow.camera, { left: -48, right: 48, top: 62, bottom: -36, near: 10, far: 190 });
   kunci.shadow.bias = -.0006; kunci.shadow.normalBias = .12; kunci.shadow.radius = 5;
-  scene.add(kunci);
+  const rig = new Group(); scene.add(rig); rig.add(kunci, kunci.target);
   renderer.shadowMap.autoUpdate = false;
-  const tepi = new DirectionalLight('#b79aff', .4); tepi.position.set(60, 30, -50); scene.add(tepi);
-  const tepi2 = new DirectionalLight('#ea6cf5', .45); tepi2.position.set(-60, 14, -40); scene.add(tepi2);
+  const tepi = new DirectionalLight('#b79aff', .4); tepi.position.set(60, 30, -50); rig.add(tepi, tepi.target);
+  const tepi2 = new DirectionalLight('#ea6cf5', .45); tepi2.position.set(-60, 14, -40); rig.add(tepi2, tepi2.target);
 
   // ---------------------------------------------------------------- bahan
   const muat = new TextureLoader(), aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
@@ -91,8 +91,8 @@ function mulai() {
   const chip = std('#17171a', .55, 0), chipTeks = std('#8b8b92', .6, 0), keramik = std('#d8c3a0', .5, 0), coklat = std('#8a6a4c', .5, 0), gelap = std('#0a0a0c', .6, 0);
 
   const alat = new Group(); scene.add(alat);
-  const badan = new Group(), tutup = new Group(), depan = new Group(), papan = new Group(), sensor = new Group();
-  alat.add(badan, tutup, depan, papan, sensor);
+  const badan = new Group(), tutup = new Group(), depan = new Group(), papan = new Group(), sensor = new Group(), belakang = new Group();
+  alat.add(badan, tutup, depan, papan, sensor, belakang);
   const tambah = (g, geo, mat, x = 0, y = 0, z = 0, bayang = true) => { const m = new Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = bayang; m.receiveShadow = true; g.add(m); return m; };
   const kotak = (w, h, d, r = .22) => new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.01, h / 2.01, d / 2.01));
   const pelat = (shape, tebal, bevel = .2) => { const g = new ExtrudeGeometry(shape, { depth: tebal - bevel * 2, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelOffset: -bevel, bevelSegments: 3, curveSegments: 40 }); g.translate(0, 0, bevel); return g; };
@@ -103,7 +103,6 @@ function mulai() {
   const LD = L - T * 2;                       // lebar panel depan, dijepit dinding samping
   tambah(badan, kotak(T, YT, D), akrilik, -L / 2 + T / 2, YT / 2, 0);
   tambah(badan, kotak(T, YT, D), akrilik, L / 2 - T / 2, YT / 2, 0);
-  tambah(badan, kotak(LD, YT, T), akrilik, 0, YT / 2, -D / 2 + T / 2);
   tambah(badan, kotak(LD, T, D - T * 2), akrilik, 0, T / 2 + 2.1, 0);
 
   // ---------------------------------------------------------------- panel depan: lekukan, lubang soket, slot pengunci
@@ -127,6 +126,22 @@ function mulai() {
       const d = tambah(j, dasar, gelap, 0, -6.6, 0, false); d.rotation.x = -Math.PI / 2;
       tambah(j, ulir, i % 2 ? hitam : merah, 0, -T - 1.8, 0); tambah(j, belakang, baja, 0, -T - 1.2, 0);
     });
+  }
+
+  // ---------------------------------------------------------------- panel belakang: soket DC (+ ke IN+, - ke GND bersama)
+  const YD = 9;
+  {
+    const w = LD / 2 - .06, s = new Shape(); s.moveTo(-w, 0); s.lineTo(w, 0); s.lineTo(w, YT); s.lineTo(-w, YT); s.closePath(); s.holes.push(lubangBulat(0, YD, 5));
+    tambah(belakang, pelat(s, T, .16), akrilik, 0, 0, -D / 2);
+    const j = new Group(); j.position.set(0, YD, -D / 2); j.rotation.x = -Math.PI / 2; belakang.add(j);
+    const putaran3 = (p, n = 64) => new LatheGeometry(p.map(([a, b]) => new Vector2(a, b)), n);
+    tambah(j, putaran3([[3, -9], [4.9, -9], [4.9, 0], [6.1, 0], [6.15, .35], [6.1, 1.5], [5.8, 1.95], [5.2, 2.15], [4.2, 2.15], [3.5, 1.95], [3.2, 1.6], [3, 1.2], [3, -9]]), hitam);
+    tambah(j, putaran3([[2.72, -8.6], [3.02, -8.6], [3.02, 1.05], [2.86, 1.2], [2.72, 1], [2.72, -8.6]]), nikel);
+    tambah(j, new CylinderGeometry(2.74, 2.74, 9.6, 40, 1, true), nikelGelap, 0, -3.8, 0, false);
+    const d = tambah(j, new CircleGeometry(2.74, 32), gelap, 0, -8.2, 0, false); d.rotation.x = -Math.PI / 2;
+    tambah(j, putaran3([[0, -8.2], [1.02, -8.2], [1.02, -.5], [.86, -.18], [.5, 0], [0, .04]], 32), nikel); // pin tengah
+    const mur = tambah(j, new CylinderGeometry(6.9, 6.9, 2, 6), baja, 0, -T - 1.1, 0); mur.rotation.y = .2;
+    for (const [x, h] of [[-2.2, 3.6], [2.2, 3.6]]) tambah(j, kotak(1.6, h, .35, .1), emas, x, -10.4, 0);
   }
 
   // ---------------------------------------------------------------- tutup: bingkai akrilik menonjol sedikit + kaca bening
@@ -281,7 +296,7 @@ function mulai() {
   // pantulan: salinan terbalik di bawah lantai
   const cermin = alat.clone(true); cermin.scale.y = -1; cermin.position.y = -.1; scene.add(cermin);
   { const bahanCermin = new Map(); cermin.traverse((o) => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = false; if (o.material === bening || o.material === beningTepi) { o.visible = false; return; } }); void bahanCermin; }
-  const kembar = [badan, tutup, depan, papan, sensor].map((g, i) => [g, cermin.children[i]]);
+  const kembar = [badan, tutup, depan, papan, sensor, belakang].map((g, i) => [g, cermin.children[i]]);
 
   // debu halus
   const debu = (() => { const n = kecil ? 60 : 150, a = new Float32Array(n * 3), f = new Float32Array(n); for (let i = 0; i < n; i++) { a[i * 3] = (acak() - .5) * 190; a[i * 3 + 1] = acak() * 80; a[i * 3 + 2] = (acak() - .5) * 130 - 20; f[i] = acak() * 6.28; }
@@ -316,51 +331,67 @@ function mulai() {
   for (const n of ['pointerup', 'pointercancel']) pegang?.addEventListener(n, () => { seret = null; });
   pegang?.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') putarMau -= .25; else if (e.key === 'ArrowRight') putarMau += .25; else return; e.preventDefault(); });
 
-  // 0..1 pembuka, 1..5 empat lapis terkupas, 5..6 rakit kembali, 6..7 kabel masuk
+  // 0..1 pembuka, 1..6 lima lapis terkupas, 6..7 rakit kembali, 7..8 kabel masuk
   function kemajuan() {
     if (kerasP !== null) return kerasP;
     const y = scrollY, h = innerHeight, k0 = kupas.offsetTop - h * .55, k1 = kupas.offsetTop, k2 = k1 + kupas.offsetHeight - h, f1 = flash.offsetTop;
     if (y < k0) return 0; if (y < k1) return (y - k0) / (k1 - k0);
-    if (y < k2) return 1 + (y - k1) / (k2 - k1) * 4;
-    return 5 + jepit((y - k2) / Math.max(1, f1 - k2)) * 2;
+    if (y < k2) return 1 + (y - k1) / (k2 - k1) * 5;
+    return 6 + jepit((y - k2) / Math.max(1, f1 - k2)) * 2;
   }
-  // kamera: sudut, tinggi, jarak, titik pandang, geser layar (x,y)
+  // kamera: sudut, tinggi, jarak, titik pandang, geser layar (x,y), sudut lampu. Tahap 3 memutar ke belakang, lalu genap satu putaran.
+  const K2 = Math.PI * 2;
   const KAM = kecil ? [
-    [0, .16, .5, 262, 11, 0, .2], [1, .4, .5, 276, 14, 0, .2], [2, .55, .5, 300, 21, 0, .19], [3, .24, .42, 310, 20, 0, .19], [4, .48, .56, 330, 24, 0, .19], [4.9, .58, .66, 322, 28, 0, .19], [6, 1.0, .36, 290, 12, 0, .22], [7, 1.08, .34, 284, 12, .02, .22],
+    [0, .16, .5, 262, 11, 0, .2, 0], [1, .4, .5, 276, 14, 0, .2, 0], [2, .3, .46, 300, 19, 0, .19, 0], [2.3, .3, .46, 300, 19, 0, .19, 0], [3, 2.8, .42, 300, 19, 0, .19, 2.6], [3.35, 2.86, .42, 300, 19, 0, .19, 2.66], [4, K2 + .24, .42, 310, 20, 0, .19, K2], [5, K2 + .48, .56, 330, 24, 0, .19, K2], [5.9, K2 + .58, .66, 322, 28, 0, .19, K2], [7, K2 + 1.02, .36, 290, 12, 0, .22, K2], [8, K2 + 1.08, .34, 284, 12, .02, .22, K2],
   ] : [
-    [0, .16, .45, 150, 10.5, .215, -.01], [1, .42, .48, 158, 14, .21, 0], [2, .6, .5, 186, 21, .21, 0], [3, .24, .38, 196, 19, .21, 0], [4, .5, .56, 212, 24, .21, 0], [4.9, .6, .66, 206, 28, .21, 0], [6, 1.0, .34, 180, 12, .2, 0], [7, 1.1, .3, 168, 12, .2, 0],
+    [0, .16, .45, 150, 10.5, .215, -.01, 0], [1, .42, .48, 158, 14, .21, 0, 0], [2, .34, .42, 206, 14, .21, 0, 0], [2.3, .34, .42, 206, 14, .21, 0, 0], [3, 2.8, .4, 180, 18, .21, 0, 2.6], [3.35, 2.86, .4, 180, 18, .21, 0, 2.66], [4, K2 + .24, .38, 196, 19, .21, 0, K2], [5, K2 + .5, .56, 212, 24, .21, 0, K2], [5.9, K2 + .6, .66, 206, 28, .21, 0, K2], [7, K2 + 1.0, .34, 180, 12, .2, 0, K2], [8, K2 + 1.1, .3, 168, 12, .2, 0, K2],
   ];
   const bacaKam = (p) => { let i = 0; while (i < KAM.length - 2 && p > KAM[i + 1][0]) i++; const a = KAM[i], b = KAM[i + 1], t = lembut((p - a[0]) / (b[0] - a[0])); return a.map((v, j) => campur(v, b[j], t)); };
 
   function susun(p) {
-    const rakit = 1 - lembut((p - 5.1) / .95), l = (a) => lembut((p - a) / .85) * rakit, m = 1 - lembut(masuk);
-    const buka = l(1), dpn = l(2), atas = l(3), sns = l(4);
+    const rakit = 1 - lembut((p - 6.1) / .95), l = (a) => lembut((p - a) / .85) * rakit, m = 1 - lembut(masuk);
+    const buka = lembut((p - .95) / .55) * rakit, dpn = lembut((p - 1.5) / .5) * rakit, blk = lembut((p - 2.5) / .55) * rakit, atas = l(4), sns = l(5);
     tutup.position.y = buka * 26 + atas * 8 + sns * 10 + m * 34; tutup.rotation.z = buka * .06;
     papan.position.y = atas * 17 + sns * 10 + m * 18;
-    depan.position.z = dpn * 24 + m * 26; depan.rotation.x = dpn * -.1; badan.position.y = -m * .001;
+    depan.position.z = dpn * 24 + m * 26; depan.rotation.x = dpn * -.1; belakang.position.z = -blk * 20 - m * 20; badan.position.y = -m * .001;
     // modul sensor: keluar, lalu berbalik memperlihatkan dua R100
     isiSensor.rotation.x = Math.PI + sns * Math.PI * .999; isiSensor.rotation.y = 0;
     isiSensor.position.set(campur(SX, 0, sns), SY + sns * 12.5 + m * 8, SZ * (1 - sns) + sns * 3);
-    const plug = lembut((p - 6) / .85); kabel.position.set(campur(96, px(668) + 12.7 + .35, plug), YP + .12 + 1 + 1.62, pz(486)); kabel.visible = p > 5.6;
-    nyala.value = jepit((p - 6.8) / .2); ledDaya.material.emissiveIntensity = nyala.value * 2.4; ledData.material.emissiveIntensity = nyala.value * 1.5 * (tenang ? 1 : (.5 + .5 * Math.sign(Math.sin(w * 13) + Math.sin(w * 7.3))));
+    const plug = lembut((p - 7) / .85); kabel.position.set(campur(96, px(668) + 12.7 + .35, plug), YP + .12 + 1 + 1.62, pz(486)); kabel.visible = p > 6.6;
+    nyala.value = jepit((p - 7.8) / .2); ledDaya.material.emissiveIntensity = nyala.value * 2.4; ledData.material.emissiveIntensity = nyala.value * 1.5 * (tenang ? 1 : (.5 + .5 * Math.sign(Math.sin(w * 13) + Math.sin(w * 7.3))));
     lantai.material.uniforms.bayang.value = 1; lantai.material.uniforms.n.value = 1 - m * .7;
     for (const [a, b] of kembar) { b.position.copy(a.position); b.rotation.copy(a.rotation); }
     const s1 = isiSensor, s2 = kembar[4][1].children[0]; s2.position.copy(s1.position); s2.rotation.copy(s1.rotation);
   }
 
+  // label soket: garis dan tulisan yang menempel pada posisi 3D
+  const papanLabel = document.getElementById('label'), NS = 'http://www.w3.org/2000/svg', titikA = new Vector3(), titikB = new Vector3();
+  const LABEL = [...[['VBS', -13.2], ['GND', -4.4], ['IN\u2212', 4.4], ['GND', 13.2]].map(([n, x]) => [n, 1, depan, [x, 5.2, D / 2 + 1], [x, -4.5, D / 2 + 1]]), ['+ ke IN+', 2, belakang, [0, YD, -D / 2 - .4], [-9, YD + 13, -D / 2 - 2]], ['\u2212 ke GND', 2, belakang, [5.4, YD - 1.5, -D / 2 - 2], [14, YD + 13, -D / 2 - 2]]]
+    .map(([n, lapis_, g, a, b]) => { const grup = document.createElementNS(NS, 'g'), garis = document.createElementNS(NS, 'path'), teks = document.createElementNS(NS, 'text'); teks.textContent = n; grup.append(garis, teks); papanLabel.append(grup); return { lapis_, g, a, b, grup, garis, teks, atas: b[1] > a[1] }; });
+  function label() {
+    kam.updateMatrixWorld(); alat.updateMatrixWorld();
+    for (const l of LABEL) {
+      const k = l.lapis_ === 1 ? lembut((P - 1.85) / .15) * (1 - lembut((P - 2.35) / .12)) : lembut((P - 2.93) / .12) * (1 - lembut((P - 3.42) / .12));
+      l.grup.style.opacity = k; if (k <= 0) continue;
+      const ke = (v, o) => { o.set(...v).applyMatrix4(l.g.matrixWorld).project(kam); return [(o.x + 1) / 2 * lebar, (1 - o.y) / 2 * tinggi]; };
+      const [x1, y1] = ke(l.a, titikA), [x2, y2] = ke(l.b, titikB);
+      l.garis.setAttribute('d', `M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`); l.teks.setAttribute('x', x2.toFixed(1)); l.teks.setAttribute('y', (y2 + (l.atas ? -10 : 22)).toFixed(1));
+    }
+  }
   let lapisKini = -2, Pb = -1, perluBayang = true;
   function gambar(dt) {
     const mau = kemajuan(); P = kerasP !== null || tenang ? mau : P + (mau - P) * (1 - Math.exp(-dt * 7)); if (Math.abs(mau - P) < .0005) P = mau;
     if (!tenang && !hemat) w += dt; if (masuk < 1) masuk = Math.min(1, masuk + dt / 1.9);
     if (!seret) { const n = 1 - Math.exp(-dt * (P > .1 ? 4 : .6)); if (P > .1) { putarMau += (0 - putarMau) * n; } angkatMau += (0 - angkatMau) * n; }
     putar += (putarMau - putar) * (1 - Math.exp(-dt * 10)); angkat += (angkatMau - angkat) * (1 - Math.exp(-dt * 10));
-    if (P !== Pb || masuk < 1 || perluBayang) { susun(P); renderer.shadowMap.needsUpdate = true; perluBayang = masuk < 1; Pb = P; } else if (P > 6.5) susun(P);
-    const [, sdt, tg, jr, ty, gx, gy] = bacaKam(P), ayun = tenang || hemat ? 0 : Math.sin(w * .35) * .07 * (1 - jepit(P)), th = jepit(tg + angkat, .12, 1.2), j = jr * (kam.aspect < 1.5 && !kecil ? 1.5 / kam.aspect : 1) * (1 + (1 - lembut(masuk)) * .16);
+    if (P !== Pb || masuk < 1 || perluBayang) { susun(P); renderer.shadowMap.needsUpdate = true; perluBayang = masuk < 1; Pb = P; } else if (P > 7.5) susun(P);
+    const [, sdt, tg, jr, ty, gx, gy, sl] = bacaKam(P), ayun = tenang || hemat ? 0 : Math.sin(w * .35) * .07 * (1 - jepit(P)), th = jepit(tg + angkat, .12, 1.2), j = jr * (kam.aspect < 1.5 && !kecil ? 1.5 / kam.aspect : 1) * (1 + (1 - lembut(masuk)) * .16);
     const sd = sdt - putar + ayun - (1 - lembut(masuk)) * .5;
     kam.position.set(Math.sin(sd) * Math.cos(th) * j, ty + Math.sin(th) * j, Math.cos(sd) * Math.cos(th) * j); kam.lookAt(0, ty, 0);
     kam.setViewOffset(lebar, tinggi, -gx * lebar, gy * tinggi, lebar, tinggi); kam.updateProjectionMatrix();
+    rig.rotation.y = sl; scene.environmentRotation.y = sl; label();
     lantai.material.uniforms.w.value = debu.material.uniforms.w.value = denyut.value = w;
-    const n = P < .6 ? -1 : P > 5.3 ? -1 : Math.min(3, Math.max(0, Math.floor(P - .85))); if (n !== lapisKini) { lapisKini = n; lapis.forEach((e, i) => e.classList.toggle('kini', i === n)); }
+    const n = P < .7 || P > 6.3 ? -1 : P < 1.5 ? 0 : P < 2.45 ? 1 : P < 3.55 ? 2 : P < 4.85 ? 3 : 4; if (n !== lapisKini) { lapisKini = n; lapis.forEach((e, i) => e.classList.toggle('kini', i === n)); }
     if (komposer) komposer.render(); else renderer.render(scene, kam);
   }
   // berhenti menggambar bila kanvas tertutup isi atau tab tersembunyi; turunkan mutu bila perangkat lambat

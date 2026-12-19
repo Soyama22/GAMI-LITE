@@ -1,5 +1,14 @@
 # Riwayat perubahan
 
+## 20 Desember 2026
+
+**Soket** sekarang tergambar di kedua skema, tabel, panduan rakit, dan model 3D:
+
+- Soket banana dari kiri: VBS (merah), GND (hitam), IN− (merah), GND (hitam).
+- Soket DC di panel belakang: + ke IN+, − ke GND bersama.
+
+**Firmware** tidak berubah. USB CDC On Boot sudah aktif di 2.2.0.
+
 ## 19 Desember 2026
 
 Rilis pertama di GitHub, firmware 2.2.0.

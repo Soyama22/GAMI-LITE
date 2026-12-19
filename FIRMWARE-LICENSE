@@ -1,0 +1,28 @@
+GAMI Lite Firmware License
+
+Copyright (C) 2026 Gamma — ONION FIXIT
+All rights reserved.
+
+This license applies to the firmware binary files (.bin) in this
+repository.
+
+TERMS OF USE
+
+1. You are granted a free, non-exclusive, non-transferable license
+   to use the firmware binary solely for flashing onto GAMI Lite
+   Probe hardware.
+
+2. You may NOT:
+   - Redistribute the firmware binary, in whole or in part
+   - Reverse engineer, decompile, or disassemble the firmware
+   - Modify or create derivative works from the firmware
+   - Use the firmware for any commercial purpose other than
+     operating your own GAMI Lite Probe device
+
+3. The firmware is provided "as is", without warranty of any kind,
+   express or implied. The author shall not be liable for any
+   damages arising from the use of this firmware.
+
+CONTACT
+
+For licensing inquiries: ONION FIXIT

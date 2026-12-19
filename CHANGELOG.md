@@ -1,0 +1,15 @@
+# Riwayat perubahan
+
+## 19 Desember 2026
+
+Rilis pertama di GitHub, firmware 2.2.0.
+
+**Skema digambar ulang** supaya sama dengan firmware dan jalur tembaga PCB:
+
+- SDA ada di GPIO3 dan SCL di GPIO2. Di skema EasyEDA awal, kedua label ini tertukar.
+- Katoda D1 menghadap ke VBS. Di skema visual awal, dioda terpasang terbalik.
+- GPIO0 membaca titik tengah R1 dan R2. Di skema visual awal, letak resistornya keliru.
+
+**Catatan PCB:** pada PDF layout, tulisan SDA dan SCL di samping header tertukar. Jalur tembaganya sudah benar, jadi modul INA226 tetap dipasang dengan VCC di pad kotak.
+
+**Firmware** sekarang satu berkas lengkap yang ditulis di alamat `0x0`.

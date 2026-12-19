@@ -5,7 +5,7 @@
 **Soket** sekarang tergambar di kedua skema, tabel, panduan rakit, dan model 3D:
 
 - Soket banana dari kiri: VBS (merah), GND (hitam), IN− (merah), GND (hitam).
-- Soket DC di panel belakang: + ke IN+, − ke GND bersama.
+- Soket DC di panel belakang, segaris dengan banana paling kanan: + ke IN+, − ke GND bersama.
 
 **Firmware** tidak berubah. USB CDC On Boot sudah aktif di 2.2.0.
 

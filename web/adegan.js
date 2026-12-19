@@ -129,18 +129,18 @@ function mulai() {
   }
 
   // ---------------------------------------------------------------- panel belakang: soket DC (+ ke IN+, - ke GND bersama)
-  const YD = 9;
+  const YD = 9, XD = 13.2;                  // segaris dengan banana paling kanan
   {
-    const w = LD / 2 - .06, s = new Shape(); s.moveTo(-w, 0); s.lineTo(w, 0); s.lineTo(w, YT); s.lineTo(-w, YT); s.closePath(); s.holes.push(lubangBulat(0, YD, 5));
+    const w = LD / 2 - .06, s = new Shape(); s.moveTo(-w, 0); s.lineTo(w, 0); s.lineTo(w, YT); s.lineTo(-w, YT); s.closePath(); s.holes.push(lubangBulat(XD, YD, 4));
     tambah(belakang, pelat(s, T, .16), akrilik, 0, 0, -D / 2);
-    const j = new Group(); j.position.set(0, YD, -D / 2); j.rotation.x = -Math.PI / 2; belakang.add(j);
+    const j = new Group(); j.position.set(XD, YD, -D / 2); j.scale.set(.8, 1, .8); j.rotation.x = -Math.PI / 2; belakang.add(j);
     const putaran3 = (p, n = 64) => new LatheGeometry(p.map(([a, b]) => new Vector2(a, b)), n);
     tambah(j, putaran3([[3, -9], [4.9, -9], [4.9, 0], [6.1, 0], [6.15, .35], [6.1, 1.5], [5.8, 1.95], [5.2, 2.15], [4.2, 2.15], [3.5, 1.95], [3.2, 1.6], [3, 1.2], [3, -9]]), hitam);
     tambah(j, putaran3([[2.72, -8.6], [3.02, -8.6], [3.02, 1.05], [2.86, 1.2], [2.72, 1], [2.72, -8.6]]), nikel);
     tambah(j, new CylinderGeometry(2.74, 2.74, 9.6, 40, 1, true), nikelGelap, 0, -3.8, 0, false);
     const d = tambah(j, new CircleGeometry(2.74, 32), gelap, 0, -8.2, 0, false); d.rotation.x = -Math.PI / 2;
     tambah(j, putaran3([[0, -8.2], [1.02, -8.2], [1.02, -.5], [.86, -.18], [.5, 0], [0, .04]], 32), nikel); // pin tengah
-    const mur = tambah(j, new CylinderGeometry(6.9, 6.9, 2, 6), baja, 0, -T - 1.1, 0); mur.rotation.y = .2;
+    const mur = tambah(j, new CylinderGeometry(6.3, 6.3, 2, 6), baja, 0, -T - 1.1, 0); mur.rotation.y = Math.PI / 6;
     for (const [x, h] of [[-2.2, 3.6], [2.2, 3.6]]) tambah(j, kotak(1.6, h, .35, .1), emas, x, -10.4, 0);
   }
 
@@ -366,7 +366,7 @@ function mulai() {
 
   // label soket: garis dan tulisan yang menempel pada posisi 3D
   const papanLabel = document.getElementById('label'), NS = 'http://www.w3.org/2000/svg', titikA = new Vector3(), titikB = new Vector3();
-  const LABEL = [...[['VBS', -13.2], ['GND', -4.4], ['IN\u2212', 4.4], ['GND', 13.2]].map(([n, x]) => [n, 1, depan, [x, 5.2, D / 2 + 1], [x, -4.5, D / 2 + 1]]), ['+ ke IN+', 2, belakang, [0, YD, -D / 2 - .4], [-9, YD + 13, -D / 2 - 2]], ['\u2212 ke GND', 2, belakang, [5.4, YD - 1.5, -D / 2 - 2], [14, YD + 13, -D / 2 - 2]]]
+  const LABEL = [...[['VBS', -13.2], ['GND', -4.4], ['IN\u2212', 4.4], ['GND', 13.2]].map(([n, x]) => [n, 1, depan, [x, 5.2, D / 2 + 1], [x, -4.5, D / 2 + 1]]), ['+ ke IN+', 2, belakang, [XD, YD, -D / 2 - .4], [XD - 11, YD + 13, -D / 2 - 2]], ['\u2212 ke GND', 2, belakang, [XD + 3.5, YD + 2.7, -D / 2 - 2], [XD + 6, YD + 13, -D / 2 - 2]]]
     .map(([n, lapis_, g, a, b]) => { const grup = document.createElementNS(NS, 'g'), garis = document.createElementNS(NS, 'path'), teks = document.createElementNS(NS, 'text'); teks.textContent = n; grup.append(garis, teks); papanLabel.append(grup); return { lapis_, g, a, b, grup, garis, teks, atas: b[1] > a[1] }; });
   function label() {
     kam.updateMatrixWorld(); alat.updateMatrixWorld();

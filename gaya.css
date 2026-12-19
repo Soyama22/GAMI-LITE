@@ -68,6 +68,7 @@ th{font-weight:600;color:var(--redup);font-size:.94rem}td{color:#d8d1e8}td:first
 .pcb h2+p{margin-top:20px;color:var(--redup)}.catatan{padding-left:1.15em;margin:20px 0 28px;color:#d8d1e8}.catatan li{margin-top:9px}
 .unduh{display:flex;flex-wrap:wrap;gap:12px 30px;font-weight:650;margin-bottom:8px}
 .papan svg{display:block;width:100%;max-width:470px;height:auto;margin-bottom:30px}
+footer .kredit{margin:22px 0 0}.kredit div{display:flex;gap:18px;padding:5px 0}.kredit dt{flex:0 0 150px}.kredit dd{margin:0;color:#fff}
 footer{border-top:1px solid var(--garis);padding-block:60px 70px;color:var(--redup);font-size:.98rem}
 .kaki{display:grid;grid-template-columns:1.2fr 1fr;gap:44px}.kaki p+p{margin-top:16px}
 .besar{font-size:1.35rem;font-weight:600;color:#fff;line-height:1.3}

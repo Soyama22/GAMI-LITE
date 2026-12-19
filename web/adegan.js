@@ -262,7 +262,7 @@ function mulai() {
     const gSarung = new LatheGeometry(sarung.map(([a, b]) => new Vector2(a, b)), halus ? 56 : 32);
     const gPin = new LatheGeometry([[0, -6], [.7, -5.9], [1.15, -5.3], [1.3, -4], [1.52, -1.5], [1.35, 1.2], [1.35, 2.2], [1.6, 2.4], [1.6, 3.6]].map(([a, b]) => new Vector2(a, b)), 32);
     const kulit = [std('#d5140d', .36, 0, { clearcoat: .5, clearcoatRoughness: .3 }), std('#141316', .38, 0, { clearcoat: .5, clearcoatRoughness: .3 })];
-    // ujung: banana 1 dan 2 (VBS) probe jarum, banana 3 dan 4 (IN-) jepit buaya. Sumbu ujung = +x, tergeletak di lantai.
+    // ujung: banana 1 dan 2 (IN-) jepit buaya, banana 3 dan 4 (VBS) probe jarum. Sumbu ujung = +x, tergeletak di lantai.
     const putar = (a, n = 40) => new LatheGeometry(a.map(([r, y]) => new Vector2(r, y)), n);
     const gProbe = putar([[1.25, -3], [1.8, -.5], [2.5, 4], [3.2, 8], [3.5, 12], [3.5, 14], [3.2, 14.4], [3.2, 15], [3.5, 15.4], [3.5, 17], [3.2, 17.4], [3.2, 18], [3.5, 18.4], [3.5, 20], [3.2, 20.4], [3.2, 21], [3.5, 21.4], [3.5, 30], [3.1, 34], [3.2, 36.4], [5.1, 37], [5.3, 37.7], [5.1, 38.4], [3.1, 39], [2.5, 44], [2, 50], [1.7, 51.4], [.9, 51.6]]);
     const gJarum = putar([[.95, 50], [.95, 59.5], [.8, 60.5], [.12, 64.4], [0, 64.5]], 28);
@@ -271,17 +271,17 @@ function mulai() {
     const gRahang = new ExtrudeGeometry(rahang, { depth: 4.2, bevelEnabled: true, bevelSize: .16, bevelThickness: .16, bevelSegments: 2 }); gRahang.translate(0, 0, -2.1);
     // [x banana, titik kabel dari steker ke ujung, arah tergeletak]
     const JALUR = [
-      [-13.2, [[-13.2, 9.3, 54], [-12.4, 5.6, 63], [-8.5, 2, 74.5], [-2, 1.35, 85], [4.6, 2.1, 89.8], [10.8, 3.6, 90.1]], [14, 3.7, 88.7], [69.8, 66.2]],
-      [-4.4, [[-4.4, 9.3, 53], [-4.3, 5.4, 61], [-2.6, 1.9, 71], [2, 1.5, 78], [7.4, 2.4, 78.6], [11.2, 3.6, 76.8]], [14.2, 3.7, 75.3], [69.5, 51.9]],
-      [4.4, [[4.4, 9.2, 53], [5, 5.2, 60], [9, 1.8, 67], [16, 1.35, 67.6], [25, 1.6, 60.6], [33.2, 3, 53.2]], [36, 3.2, 51.5], [72, 34]],
-      [13.2, [[13.3, 9, 52], [14.6, 5, 57.6], [19, 1.9, 59.6], [25, 1.35, 53.6], [29.6, 1.9, 46], [32, 2.9, 41.6]], [34.4, 3.2, 38.9], [70, 21.5]],
+      [-13.2, [[-13.2, 9.3, 54], [-12.4, 5.6, 63], [-8.5, 2, 74.5], [-2, 1.35, 85], [9, 1.5, 91], [22, 2.5, 91]], [27, 3.2, 89.8], [66, 79]],
+      [-4.4, [[-4.4, 9.3, 53], [-4.3, 5.4, 61], [-2.6, 1.9, 71], [3, 1.4, 77.5], [13, 1.6, 78.8], [23, 2.6, 77]], [28, 3.2, 75.6], [66, 63]],
+      [4.4, [[4.4, 9.2, 53], [4.7, 5.2, 59.5], [6.4, 1.9, 64.2], [10.4, 1.7, 65.8], [14, 2.9, 64.8]], [17, 3.7, 63.6], [72, 46]],
+      [13.2, [[13.3, 9, 52], [13.9, 5, 56.4], [16.2, 2, 57.4], [19.6, 1.9, 55.2], [22.4, 2.9, 52.4]], [24.8, 3.7, 50], [72, 24]],
     ];
     JALUR.forEach(([x, titik, pangkal, arah], i) => {
       const k = new Group(); k.visible = false; scene.add(k); colok.push(k); const warna = kulit[i % 2];
       const st = new Group(); st.position.set(x, 9.4, D / 2); st.rotation.x = Math.PI / 2; k.add(st); tambah(st, gSarung, warna); tambah(st, gPin, nikel);
       tambah(k, new TubeGeometry(new CatmullRomCurve3([[x, 9.4, D / 2 + 27], ...titik, pangkal].map((v) => new Vector3(...v)), false, 'centripetal'), 110, 1.25, 14), warna);
       const u = new Group(); u.position.set(...pangkal); u.rotation.y = Math.atan2(-(arah[1] - pangkal[2]), arah[0] - pangkal[0]); k.add(u);
-      if (i < 2) { for (const [geo, mat] of [[gProbe, warna], [gJarum, nikel]]) tambah(u, geo, mat).rotation.z = -Math.PI / 2; }
+      if (i > 1) { for (const [geo, mat] of [[gProbe, warna], [gJarum, nikel]]) tambah(u, geo, mat).rotation.z = -Math.PI / 2; }
       else {
         const b = tambah(u, gSelubung, warna); b.rotation.z = -Math.PI / 2; b.scale.set(.82, 1, 1);
         for (const a of [1, -1]) { const r = new Group(); r.position.x = 17; r.rotation.z = a * .13; u.add(r); const m = tambah(r, gRahang, timah, -17, 0, 0); m.scale.y = a; }
@@ -392,9 +392,9 @@ function mulai() {
   // kamera: sudut, tinggi, jarak, titik pandang, geser layar (x,y), sudut lampu. Tahap 3 memutar ke belakang, lalu genap satu putaran.
   const K2 = Math.PI * 2;
   const KAM = kecil ? [
-    [0, .16, .5, 262, 11, 0, .2, 0], [1, .4, .5, 276, 14, 0, .2, 0], [2, .3, .46, 300, 19, 0, .19, 0], [2.3, .3, .46, 300, 19, 0, .19, 0], [3, 2.8, .42, 300, 19, 0, .19, 2.6], [3.35, 2.86, .42, 300, 19, 0, .19, 2.66], [4, K2 + .24, .42, 310, 20, 0, .19, K2], [4.4, K2 + .4, .46, 300, 22, 0, .19, K2], [5.15, K2 + .62, .42, 162, 26, 0, .19, K2], [6.02, K2 + .74, .4, 148, 25.5, 0, .19, K2], [7, K2 + .45, .54, 530, 0, -.085, .17, K2], [8.1, K2 + .41, .54, 524, 0, -.085, .17, K2], [9, K2 + 1.02, .36, 290, 12, 0, .22, K2], [10, K2 + 1.08, .34, 284, 12, .02, .22, K2],
+    [0, .16, .5, 262, 11, 0, .2, 0], [1, .4, .5, 276, 14, 0, .2, 0], [2, .3, .46, 300, 19, 0, .19, 0], [2.3, .3, .46, 300, 19, 0, .19, 0], [3, 2.8, .42, 300, 19, 0, .19, 2.6], [3.35, 2.86, .42, 300, 19, 0, .19, 2.66], [4, K2 + .24, .42, 310, 20, 0, .19, K2], [4.4, K2 + .4, .46, 300, 22, 0, .19, K2], [5.15, K2 + .62, .42, 162, 26, 0, .19, K2], [6.02, K2 + .74, .4, 148, 25.5, 0, .19, K2], [7, K2 + .45, .54, 612, 0, -.095, .17, K2], [8.1, K2 + .41, .54, 605, 0, -.095, .17, K2], [9, K2 + 1.02, .36, 290, 12, 0, .22, K2], [10, K2 + 1.08, .34, 284, 12, .02, .22, K2],
   ] : [
-    [0, .16, .45, 150, 10.5, .215, -.01, 0], [1, .42, .48, 158, 14, .21, 0, 0], [2, .34, .42, 206, 14, .21, 0, 0], [2.3, .34, .42, 206, 14, .21, 0, 0], [3, 2.8, .4, 180, 18, .21, 0, 2.6], [3.35, 2.86, .4, 180, 18, .21, 0, 2.66], [4, K2 + .24, .38, 196, 19, .21, 0, K2], [4.4, K2 + .4, .44, 190, 21, .21, 0, K2], [5.15, K2 + .62, .42, 92, 26, .21, 0, K2], [6.02, K2 + .74, .4, 80, 25.5, .21, 0, K2], [7, K2 + .45, .5, 290, -6, .175, 0, K2], [8.1, K2 + .41, .5, 284, -6, .175, 0, K2], [9, K2 + 1.0, .34, 180, 12, .2, 0, K2], [10, K2 + 1.1, .3, 168, 12, .2, 0, K2],
+    [0, .16, .45, 150, 10.5, .215, -.01, 0], [1, .42, .48, 158, 14, .21, 0, 0], [2, .34, .42, 206, 14, .21, 0, 0], [2.3, .34, .42, 206, 14, .21, 0, 0], [3, 2.8, .4, 180, 18, .21, 0, 2.6], [3.35, 2.86, .4, 180, 18, .21, 0, 2.66], [4, K2 + .24, .38, 196, 19, .21, 0, K2], [4.4, K2 + .4, .44, 190, 21, .21, 0, K2], [5.15, K2 + .62, .42, 92, 26, .21, 0, K2], [6.02, K2 + .74, .4, 80, 25.5, .21, 0, K2], [7, K2 + .45, .5, 328, -6, .16, 0, K2], [8.1, K2 + .41, .5, 322, -6, .16, 0, K2], [9, K2 + 1.0, .34, 180, 12, .2, 0, K2], [10, K2 + 1.1, .3, 168, 12, .2, 0, K2],
   ];
   const bacaKam = (p) => { let i = 0; while (i < KAM.length - 2 && p > KAM[i + 1][0]) i++; const a = KAM[i], b = KAM[i + 1], t = lembut((p - a[0]) / (b[0] - a[0])); return a.map((v, j) => campur(v, b[j], t)); };
 
@@ -421,7 +421,7 @@ function mulai() {
 
   // label soket: garis dan tulisan yang menempel pada posisi 3D
   const papanLabel = document.getElementById('label'), NS = 'http://www.w3.org/2000/svg', titikA = new Vector3(), titikB = new Vector3();
-  const LABEL = [...[['VBS', -13.2], ['GND', -4.4], ['IN\u2212', 4.4], ['GND', 13.2]].map(([n, x]) => [n, 1, depan, [x, 5.2, D / 2 + 1], [x, -4.5, D / 2 + 1]]), ['+ ke IN+', 2, belakang, [XD, YD, -D / 2 - .4], [XD - 11, YD + 13, -D / 2 - 2]], ['2 × R050 = R025', 3, atasR, [1.5, 0, 1.4], [7, -3, 12]], ['Probe untuk VBS', 4, colok[0], [47.5, 1.5, 78.5], [49, 0, 84.5]], ['Buaya untuk IN\u2212', 4, colok[3], [58, 5.6, 27.2], kecil ? [44, 17, 12] : [58, 18, 18]], ['\u2212 ke GND', 2, belakang, [XD + 3.5, YD + 2.7, -D / 2 - 2], [XD + 6, YD + 13, -D / 2 - 2]]]
+  const LABEL = [...[['IN\u2212', -13.2], ['GND', -4.4], ['VBS', 4.4], ['GND', 13.2]].map(([n, x]) => [n, 1, depan, [x, 5.2, D / 2 + 1], [x, -4.5, D / 2 + 1]]), ['+ ke IN+', 2, belakang, [XD, YD, -D / 2 - .4], [XD - 11, YD + 13, -D / 2 - 2]], ['2 × R050 = R025', 3, atasR, [1.5, 0, 1.4], [7, -3, 12]], ['Buaya untuk IN\u2212', 4, colok[0], [40, 1.5, 89], [42, 0, 96]], ['Probe untuk VBS', 4, colok[2], [46, 7.2, 54.3], kecil ? [44, 19, 14] : [60, 20, 16]], ['\u2212 ke GND', 2, belakang, [XD + 3.5, YD + 2.7, -D / 2 - 2], [XD + 6, YD + 13, -D / 2 - 2]]]
     .map(([n, lapis_, g, a, b]) => { const grup = document.createElementNS(NS, 'g'), garis = document.createElementNS(NS, 'path'), teks = document.createElementNS(NS, 'text'); teks.textContent = n; grup.append(garis, teks); papanLabel.append(grup); return { lapis_, g, a, b, grup, garis, teks, atas: b[1] > a[1] }; });
   function label() {
     kam.updateMatrixWorld(); alat.updateMatrixWorld();

@@ -47,9 +47,9 @@ Firmware dibangun dengan **USB CDC On Boot aktif**: data probe keluar lewat port
 
 | Soket | Letak | Ke |
 |---|---|---|
-| Banana 1, merah | Panel depan, paling kiri | VBS |
+| Banana 1, merah | Panel depan, paling kiri | IN− |
 | Banana 2, hitam | Panel depan | GND bersama |
-| Banana 3, merah | Panel depan | IN− |
+| Banana 3, merah | Panel depan | VBS |
 | Banana 4, hitam | Panel depan, paling kanan | GND bersama |
 | Soket DC, + | Panel belakang | IN+ |
 | Soket DC, − | Panel belakang | GND bersama |

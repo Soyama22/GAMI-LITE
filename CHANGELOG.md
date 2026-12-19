@@ -4,7 +4,7 @@
 
 **Soket** sekarang tergambar di kedua skema, tabel, panduan rakit, dan model 3D:
 
-- Soket banana dari kiri: VBS (merah), GND (hitam), IN− (merah), GND (hitam).
+- Soket banana dari kiri: IN− (merah), GND (hitam), VBS (merah), GND (hitam).
 - Soket DC di panel belakang, segaris dengan banana paling kanan: + ke IN+, − ke GND bersama.
 - Kabel: probe jarum untuk VBS, jepit buaya untuk IN−, masing-masing dengan kabel hitam ke GND.
 

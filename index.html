@@ -5,47 +5,63 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GAMI Lite | Onion Fixit Probe</title>
 <meta name="description" content="Current measurement probe untuk teknisi handphone, berbasis ESP32-C3. Flash firmware dari browser, unduh skema dan layout PCB.">
+<meta name="theme-color" content="#0b0a14">
 <meta property="og:title" content="GAMI Lite | Onion Fixit Probe">
 <meta property="og:description" content="Current measurement probe untuk teknisi handphone, berbasis ESP32-C3.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://soyama22.github.io/GAMI-LITE/">
 <meta property="og:image" content="https://soyama22.github.io/GAMI-LITE/sampul.jpg">
 <link rel="icon" href="ikon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/unbounded-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="gaya.css">
+<script type="module" src="adegan.js"></script>
 <script type="module" src="flasher/install-button.js"></script>
 </head>
 <body>
-<header class="atas lebar">
-  <a class="merek" href="#awal">GAMI Lite</a>
+<canvas id="adegan" aria-hidden="true"></canvas>
+<header class="atas">
+  <a class="merek" href="#awal"><img src="ikon.svg" width="30" height="30" alt="">GAMI Lite</a>
   <nav aria-label="Utama">
     <a href="#flash">Flash</a><a href="#skema">Skema</a><a href="#pcb">PCB</a><a href="#rakit">Rakit</a><a href="https://github.com/Soyama22/GAMI-LITE">GitHub</a>
   </nav>
 </header>
 
 <main>
-<section class="pembuka lebar" id="awal">
+<section id="awal">
+  <img class="cadangan" src="gami-lite.webp" width="1640" height="1500" alt="GAMI Lite dalam casing putih dengan empat soket banana merah dan hitam">
+  <div id="pegang" tabindex="0" role="img" aria-label="Model 3D GAMI Lite. Seret atau pakai panah kiri dan kanan untuk memutar."></div>
   <div class="kata">
     <h1>GAMI Lite</h1>
     <p class="sub">Onion Fixit Probe</p>
     <p class="inti">Current measurement probe untuk teknisi handphone, berbasis ESP32-C3. Membantu menganalisa konsumsi arus saat proses boot dan operasi perangkat.</p>
-    <p class="aksi"><a class="tombol" href="#flash">Flash firmware</a><a class="teks" href="#skema">Lihat skema</a></p>
+    <p class="aksi"><a class="tombol" href="#flash">Flash firmware</a><a class="tombol samar" href="#skema">Lihat skema</a></p>
   </div>
-  <img class="foto" src="gami-lite.webp" srcset="gami-lite-820.webp 820w, gami-lite.webp 1640w" sizes="(max-width:820px) 100vw, 590px" width="1640" height="1500" alt="GAMI Lite dalam casing putih dengan empat soket banana merah dan hitam, PCB ungu terlihat dari penutup bening" fetchpriority="high">
 </section>
 
-<section class="flash" id="flash">
-  <div class="lebar dua">
-    <div>
-      <h2>Flash firmware</h2>
-      <p>Hubungkan board ESP32-C3 via USB, lalu klik tombol di bawah. Firmware akan ter-flash langsung dari browser, tanpa install apapun.</p>
-      <esp-web-install-button manifest="manifest.json">
-        <button slot="activate" class="tombol terang">Install firmware</button>
-        <p slot="unsupported" class="peringatan">Browser ini belum mendukung Web Serial. Buka halaman ini di Chrome atau Edge di komputer.</p>
-        <p slot="not-allowed" class="peringatan">Buka halaman ini lewat alamat HTTPS agar port USB bisa dipakai.</p>
-      </esp-web-install-button>
-      <p class="kecil">Versi 2.2.0 untuk ESP32-C3. Gunakan Chrome atau Edge; Safari dan Firefox belum mendukung Web Serial.</p>
+<section id="kupas" aria-labelledby="jk">
+  <div class="lengket">
+    <div class="kata">
+      <h2 id="jk">Peel deeper</h2>
+      <ol class="lapis">
+        <li data-lapis><h3>Tutup bening</h3><p>Akrilik bening di atas casing putih. Papan di dalamnya terlihat tanpa perlu dibuka.</p></li>
+        <li data-lapis><h3>Empat soket banana</h3><p>Dua merah dan dua hitam di panel depan, untuk kabel probe.</p></li>
+        <li data-lapis><h3>ESP32-C3 SuperMini</h3><p>Duduk di PCB ungu satu lapis, dengan port USB-C di sisi casing.</p></li>
+        <li data-lapis><h3>Sensor INA226</h3><p>Membaca arus lewat shunt 0,05 Ω, dari dua resistor R100 yang ditumpuk.</p></li>
+      </ol>
     </div>
+  </div>
+</section>
+
+<section id="flash">
+  <div class="kata">
+    <h2>Flash firmware</h2>
+    <p class="inti">Hubungkan board ESP32-C3 via USB, lalu klik tombol di bawah. Firmware akan ter-flash langsung dari browser, tanpa install apapun.</p>
+    <esp-web-install-button manifest="manifest.json">
+      <button slot="activate" class="tombol">Install firmware</button>
+      <p slot="unsupported" class="peringatan">Browser ini belum mendukung Web Serial. Buka halaman ini di Chrome atau Edge di komputer.</p>
+      <p slot="not-allowed" class="peringatan">Buka halaman ini lewat alamat HTTPS agar port USB bisa dipakai.</p>
+    </esp-web-install-button>
+    <p class="kecil">Versi 2.2.0. Gunakan Chrome atau Edge; Safari dan Firefox belum mendukung Web Serial.</p>
     <ol class="langkah">
       <li>Hubungkan board ESP32-C3 ke komputer via kabel USB-C.</li>
       <li>Tekan dan tahan tombol <b>BOOT</b> pada board, lalu tekan <b>RESET</b> sekali, lepaskan keduanya.</li>
@@ -53,8 +69,6 @@
       <li>Pilih port serial yang muncul, biasanya <b>USB JTAG/serial debug unit</b>.</li>
       <li>Tunggu proses selesai. Kalau board tidak menyala sendiri, tekan <b>RESET</b> sekali.</li>
     </ol>
-  </div>
-  <div class="lebar manual">
     <details>
       <summary>Flash manual dengan esptool</summary>
       <pre><code>esptool.py --chip esp32c3 --port /dev/ttyUSB0 write_flash 0x0 gami-lite-v2.2.0.bin</code></pre>
@@ -64,6 +78,7 @@
   </div>
 </section>
 
+<div id="isi">
 <section class="lebar" id="skema">
   <div class="kepala"><h2>Skema</h2>
     <div class="pilih" role="tablist" aria-label="Jenis skema">
@@ -72,11 +87,11 @@
     </div>
   </div>
   <figure id="p1" role="tabpanel" aria-labelledby="t1">
-    <div class="gulir" tabindex="0"><img src="schematic/gami-lite-pengkabelan.svg" width="1600" height="900" alt="Diagram pengkabelan modul INA226 ke ESP32-C3 SuperMini beserta R1, R2, R3 dan D1"></div>
+    <div class="gulir" tabindex="0"><img src="diagram/pengkabelan.svg" width="1600" height="900" alt="Diagram pengkabelan modul INA226 ke ESP32-C3 SuperMini beserta R1, R2, R3 dan D1"></div>
     <figcaption>Cocok untuk pemula, dengan bentuk komponen dan warna kabel. <a href="schematic/gami-lite-pengkabelan.pdf">Unduh PDF</a></figcaption>
   </figure>
   <figure id="p2" role="tabpanel" aria-labelledby="t2" hidden>
-    <div class="gulir" tabindex="0"><img src="schematic/gami-lite-skema.svg" width="1684" height="1191" alt="Skema teknis GAMI Lite dengan nomor pin"></div>
+    <div class="gulir" tabindex="0"><img src="diagram/skema.svg" width="1684" height="1191" alt="Skema teknis GAMI Lite dengan nomor pin"></div>
     <figcaption>Simbol standar dengan nomor pin dan nama net. <a href="schematic/gami-lite-skema.pdf">Unduh PDF</a></figcaption>
   </figure>
   <div class="tabel">
@@ -95,7 +110,7 @@
 </section>
 
 <section class="lebar dua pcb" id="pcb">
-  <figure><img src="pcb/gami-lite-pcb.svg" width="1000" height="880" alt="Jalur tembaga PCB GAMI Lite tampak atas"></figure>
+  <figure><img src="diagram/pcb.svg" width="1000" height="880" alt="Jalur tembaga PCB GAMI Lite tampak atas"></figure>
   <div>
     <h2>PCB</h2>
     <p>Satu lapis, sekitar 33 × 30 mm. Semua jalur ada di sisi komponen, jadi bisa dibuat sendiri dengan transfer toner.</p>
@@ -122,11 +137,13 @@
           <tr><td>R1, R2</td><td>Resistor 10k</td><td>2</td></tr>
           <tr><td>R3</td><td>Resistor 3k3</td><td>1</td></tr>
           <tr><td>D1</td><td>Dioda 1N4148W</td><td>1</td></tr>
+          <tr><td>Shunt</td><td>Resistor R100 (0,1 Ω), ditumpuk di modul INA226</td><td>1</td></tr>
         </tbody>
       </table></div>
     </div>
     <ol class="langkah">
-      <li>Solder R1, R2, dan R3 lebih dulu.</li>
+      <li>Tumpuk satu resistor R100 tepat di atas R100 bawaan modul INA226, lalu solder kedua ujungnya. Shunt menjadi 0,05 Ω, sesuai hitungan firmware.</li>
+      <li>Solder R1, R2, dan R3 ke PCB.</li>
       <li>Pasang D1. Garis katodanya menghadap ke pin VBS.</li>
       <li>Solder ESP32-C3 di atas pad, sisi chip di atas, USB ke arah luar papan.</li>
       <li>Pasang modul INA226. Cocokkan ujungnya: VCC di pad kotak, IN+ di ujung lain.</li>
@@ -135,8 +152,6 @@
     </ol>
   </div>
 </section>
-</main>
-
 <footer>
   <div class="lebar kaki">
     <div>
@@ -149,6 +164,8 @@
     </div>
   </div>
 </footer>
+</div>
+</main>
 <script>
 const tab=[...document.querySelectorAll('[role=tab]')];
 function buka(i,f){tab.forEach((t,k)=>{const a=k===i;t.setAttribute('aria-selected',a);t.tabIndex=a?0:-1;document.getElementById(t.getAttribute('aria-controls')).hidden=!a});if(f)tab[i].focus()}

@@ -7,7 +7,7 @@
 - Soket banana dari kiri: VBS (merah), GND (hitam), IN− (merah), GND (hitam).
 - Soket DC di panel belakang, segaris dengan banana paling kanan: + ke IN+, − ke GND bersama.
 
-**Shunt INA226:** R100 bawaan dicabut, ganti dengan R050 disusun saling menumpuk.
+**Shunt INA226:** R100 bawaan dicabut, ganti dengan dua R050 ditumpuk menjadi R025 (0,025 Ω).
 
 **Firmware** tidak berubah. USB CDC On Boot sudah aktif di 2.2.0.
 

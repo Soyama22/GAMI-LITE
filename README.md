@@ -54,7 +54,7 @@ Firmware dibangun dengan **USB CDC On Boot aktif**: data probe keluar lewat port
 | Soket DC, + | Panel belakang | IN+ |
 | Soket DC, − | Panel belakang | GND bersama |
 
-**Shunt:** cabut resistor R100 bawaan INA, ganti dengan R050 disusun saling menumpuk. Solder kedua ujungnya.
+**Shunt:** cabut resistor R100 bawaan INA, ganti dengan R050 disusun saling menumpuk. Solder kedua ujungnya. Dua R050 yang ditumpuk menjadi R025 (0,025 Ω). Cara ini dipakai karena R025 sulit didapat di pasaran Indonesia.
 
 - [Diagram pengkabelan (PDF)](schematic/gami-lite-pengkabelan.pdf), cocok untuk pemula
 - [Skema teknis (PDF)](schematic/gami-lite-skema.pdf), dengan nomor pin
